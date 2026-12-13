@@ -1,12 +1,12 @@
-// Service Worker: speichert die komplette App inkl. aller Fotos für die Offline-Nutzung am Strand.
+// Service Worker: speichert die komplette App inkl. aller Fotos für die Offline-Nutzung unterwegs.
 // __VERSION__ wird beim Deployment durch die Commit-ID ersetzt, damit Updates ankommen.
 const CACHE='wolpertinger-__VERSION__';
 importScripts('data.js');
 const CORE=['./','index.html','style.css','app.js','data.js','manifest.webmanifest',
  'fonts/inter.woff2','fonts/outfit.woff2',
- 'i18n/ui.js','i18n/en.js','i18n/ar.js','i18n/ru.js',
+ 'i18n/ui.js','i18n/en.js',
  'icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/qr-share.png'];
-const PICS=self.FISCHE.flatMap(f=>f.pics.map(p=>p.f));
+const PICS=self.TIERE.flatMap(f=>f.pics.map(p=>p.f));
 
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...CORE,...PICS])).then(()=>self.skipWaiting()));

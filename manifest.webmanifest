@@ -1,7 +1,7 @@
 {
-  "name": "Wolpertinger – Fische der Makadi Bay",
+  "name": "Wolpertinger – Alle Tiere der Welt sammeln",
   "short_name": "Wolpertinger",
-  "description": "Schnorchel-Checkliste mit Fotos der Rifffische der Makadi Bay im Roten Meer.",
+  "description": "Sammle alle Tiere der Welt, die du auf Reisen siehst, und vergleiche deine Sammlung mit Freunden.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

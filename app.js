@@ -1,7 +1,9 @@
 {
-// Reihenfolge: Familien wie in data.js, innerhalb jeder Familie zuerst die Arten von der Hotel-Tafel
-const GO=[...new Set(self.FISCHE.map(f=>f.g))];
-const D=self.FISCHE.map((f,i)=>({f,i})).sort((x,y)=>GO.indexOf(x.f.g)-GO.indexOf(y.f.g)||(!!y.f.tafel-!!x.f.tafel)||x.i-y.i).map(x=>x.f);
+// Reihenfolge: nach Klasse (Säugetiere, Fische, Amphibien, Reptilien, Wirbellose), darin nach Familie wie in data.js
+const KO=['saeuger','fische','amphibien','reptilien','wirbellose'];
+const GO=[...new Set(self.TIERE.map(f=>f.g))];
+const D=self.TIERE.map((f,i)=>({f,i})).sort((x,y)=>KO.indexOf(x.f.k)-KO.indexOf(y.f.k)||GO.indexOf(x.f.g)-GO.indexOf(y.f.g)||x.i-y.i).map(x=>x.f);
+const EMO={saeuger:'🦊',fische:'🐟',amphibien:'🐸',reptilien:'🦎',wirbellose:'🐙'};
 const KEY='wolpertinger-seen-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,23 +13,23 @@ let seen={};
 try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let view='all', grp='Alle';
 // --- Sprache ---
-const LKEY='wolpertinger-lang', LANGS=['de','en','ar','ru'];
-const PL={en:{Erwachsen:'Adult',Jungtier:'Juvenile',Weibchen:'Female','Männchen':'Male',Normal:'Normal','Gelbe Form':'Yellow form'},
- ar:{Erwachsen:'بالغ',Jungtier:'صغير',Weibchen:'أنثى','Männchen':'ذكر',Normal:'عادي','Gelbe Form':'الشكل الأصفر'},
- ru:{Erwachsen:'Взрослый',Jungtier:'Молодь',Weibchen:'Самка','Männchen':'Самец',Normal:'Обычная','Gelbe Form':'Жёлтая форма'}};
+const LKEY='wolpertinger-lang', LANGS=['de','en'];
+const PL={en:{Erwachsen:'Adult',Jungtier:'Juvenile',Weibchen:'Female','Männchen':'Male',Normal:'Normal','Gelbe Form':'Yellow form'}};
 let lang=localStorage.getItem(LKEY); if(!LANGS.includes(lang))lang='de';
 const U=k=>(self.UI[lang]&&self.UI[lang][k])||self.UI.de[k];
 const LB=l=>(PL[lang]&&PL[lang][l])||l;
 const GN=g=>(self.UI[lang].groups||{})[g]||g;
+const KN=k=>(U('classes')||{})[k]||k;
+const RN=r=>(U('regions')||{})[r]||r;
 // Übersetzte Felder einer Art: [Name, Kurztext, Größe, Lebensraum, Nahrung, Verhalten, Warnung]
 const TR=f=>{const t=lang!=='de'&&self.FT&&self.FT[lang]&&self.FT[lang][f.id];const p=f.p;
  return t?{n:t[0],note:t[1],size:t[2],hab:t[3],food:t[4],beh:t[5],warn:t[6]}:{n:f.de,note:f.note,size:p.size,hab:p.hab,food:p.food,beh:p.beh,warn:p.warn}};
-const groups=[...new Set(D.map(f=>f.g))];
+const groups=KO.filter(k=>D.some(f=>f.k===k));
 const gEl=$('groups');
 const check='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const credit=p=>`${esc(U('photo'))}: <a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.a)}</a>, ${esc(p.c)}`;
 function render(){
- const html=document.documentElement;html.lang=lang;html.dir=lang==='ar'?'rtl':'ltr';
+ const html=document.documentElement;html.lang=lang;html.dir='ltr';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=U(el.dataset.t));
  document.querySelectorAll('[data-th]').forEach(el=>el.innerHTML=U(el.dataset.th));
  $('intro').textContent=U('intro').replace('{n}',D.length);
@@ -36,16 +38,16 @@ function render(){
  document.querySelectorAll('#langbar button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
  document.querySelectorAll('[data-ta]').forEach(el=>{el.title=U(el.dataset.ta);el.setAttribute('aria-label',U(el.dataset.ta))});
  if(!$('offline').hidden)$('offline').textContent=U('offline');
- gEl.innerHTML=groups.map((g,i)=>`<button id="g-${i}" aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(GN(g))}</button>`).join('');
+ gEl.innerHTML=groups.map((g,i)=>`<button id="g-${i}" aria-pressed="${g===grp}" data-g="${esc(g)}">${EMO[g]} ${esc(KN(g))}</button>`).join('');
  $('grid').innerHTML=D.map((f,fi)=>{
  const t=TR(f);
- const pics=f.pics.map(p=>`<figure>${p.l?`<figcaption>${esc(LB(p.l))}</figcaption>`:''}<img src="${esc(p.f)}" alt="${esc(t.n)}" ${fi>3?'loading="lazy"':''} decoding="async"></figure>`).join('');
+ const pics=!f.pics.length?`<figure class="nopic"><span aria-hidden="true">${EMO[f.k]}</span><figcaption>${esc(U('nopic'))}</figcaption></figure>`:f.pics.map(p=>`<figure>${p.l?`<figcaption>${esc(LB(p.l))}</figcaption>`:''}<img src="${esc(p.f)}" alt="${esc(t.n)}" ${fi>3?'loading="lazy"':''} decoding="async"></figure>`).join('');
  const vars=f.pics.length>1?`<div class="vars">${f.pics.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(LB(p.l))}</button>`).join('')}</div>`:'';
  return `<article class="card" id="fish-${esc(f.id)}" data-id="${esc(f.id)}">
  <div class="gal">${pics}</div>${vars}
  <div class="cred">${f.pics[0]?credit(f.pics[0]):''}</div>
  <div class="body">
-  <div class="fam">${esc(GN(f.g))}${f.tafel?`<span class="tafel" title="${esc(U('tafelT'))}">${esc(U('tafel'))}</span>`:''}</div>
+  <div class="fam">${esc(GN(f.g))}<span class="region">${esc(RN(f.r))}</span></div>
   <h3>${esc(t.n)}</h3><div class="sci">${esc(f.sci)}</div>
   <p class="note">${esc(t.note)}</p>
   <details><summary>${esc(U('profile'))}</summary>
@@ -82,7 +84,7 @@ function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
  for(const f of D){
   const on=!!seen[f.id];
-  const ok=(grp==='Alle'||f.g===grp)&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+TR(f).note).toLowerCase().includes(q));
+  const ok=(grp==='Alle'||f.k===grp)&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note).toLowerCase().includes(q));
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
@@ -100,7 +102,7 @@ $('grid').addEventListener('click',e=>{
 });
 $('q').addEventListener('input',filter);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));filter()}));
-// Familie wählen; nochmal tippen wählt sie wieder ab (zurück zu „Alle“)
+// Klasse wählen; nochmal tippen wählt sie wieder ab (zurück zu „Alle“)
 function setGroup(g){grp=g;$('g-all').setAttribute('aria-pressed',g==='Alle');gEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));filter()}
 gEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setGroup(grp===b.dataset.g?'Alle':b.dataset.g)});
 $('g-all').addEventListener('click',()=>{setGroup('Alle');gEl.scrollTo({left:0,behavior:'smooth'})});

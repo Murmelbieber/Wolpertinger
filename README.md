@@ -1,6 +1,6 @@
-# 🦌🐇 Wolpertinger – Fische der Makadi Bay
+# 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Eine Schnorchel-Checkliste fürs Handy: **124 Meeresbewohner** (Fische plus Delfine, Dugong, Schildkröten, Kraken, Nacktschnecken, Korallen und mehr). Alle 80 Arten von der Fischtafel am Cleopatra-Strand stehen in ihrer Kategorie oben und sind mit „Auf der Tafel“ markiert, die man an der Makadi Bay (Rotes Meer, Ägypten) beim Schnorcheln sehen kann – mit Fotos, Steckbrief und Warnhinweisen. Tippe auf **„Gesehen“**, wenn du einen Fisch entdeckt hast, und sieh, wie dein Fortschritt wächst.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden (der Vergleich kommt bald). Die Tiere sind nach **Säugetieren, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen je 10 Tiere aus Deutschland in jeder der vier Klassen und die Meeresbewohner der Makadi Bay im Roten Meer.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 
@@ -21,19 +21,19 @@ Die App muss nicht aus einem App Store geladen werden. Sie wird direkt aus dem B
 1. Link oben in **Chrome** öffnen.
 2. Auf **„App installieren“** in der App tippen, oder im Menü **⋮** auf **„Zum Startbildschirm hinzufügen“** bzw. **„App installieren“**.
 
-### Offline am Strand
-Beim ersten Öffnen mit Internet lädt die App **alle Fotos** (ca. 8 MB) auf das Handy. Wenn oben „✓ Offline bereit“ steht, funktioniert sie auch ohne Netz am Riff. Am besten also schon im Hotel-WLAN einmal öffnen.
+### Offline unterwegs
+Beim ersten Öffnen mit Internet lädt die App **alle Fotos** auf das Handy. Wenn oben „✓ Offline bereit“ steht, funktioniert sie auch ohne Netz. Am besten also schon im WLAN einmal öffnen.
 
 ### Wo werden meine Häkchen gespeichert?
 Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Datenübertragung. Jeder, der die App öffnet, hat seine eigene Liste. Wichtig: Auf dem iPhone sind Safari und die installierte App getrennt – hake am besten nur in der installierten App ab.
 
 ## ✨ Funktionen
-- Fotos aller Arten, bei Fischen mit verschiedenen Farbkleidern (Männchen, Weibchen, Jungtier) mehrere Bilder zum Wischen
-- Suche und Filter nach Familie sowie „Offen“ / „Gesehen“
+- Fotos der Arten, teils mit mehreren Bildern zum Wischen (Männchen, Weibchen, Jungtier)
+- Suche und Filter nach Klasse (Säugetiere, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
-- Datum, an dem du einen Fisch zuerst gesehen hast
+- Datum, an dem du ein Tier zuerst gesehen hast
 - 📤 Teilen-Knopf oben neben den Flaggen: zeigt einen QR-Code mit dem App-Link zum Weitergeben
-- 🇩🇪 🇬🇧 🇪🇬 🇷🇺 Vier Sprachen: Deutsch, Englisch, Arabisch und Russisch, umschaltbar über die Flaggen ganz oben (Deutsch ist voreingestellt, die Wahl wird gemerkt)
+- 🇩🇪 🇬🇧 Deutsch und Englisch, umschaltbar über die Flaggen ganz oben (Deutsch ist voreingestellt, die Wahl wird gemerkt)
 - Hell- und Dunkelmodus, funktioniert komplett offline
 
 ## 🛠 Technik
@@ -42,8 +42,8 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | Datei | Zweck |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Die App |
-| `data.js` | Alle Fische mit Texten und Fotonachweisen – hier neue Arten ergänzen |
-| `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Kategorien) und je eine Datei pro Sprache mit den Steckbriefen (`en.js`, `ar.js`, `ru.js`) |
+| `data.js` | Alle Tiere mit Klasse (`k`), Region (`r`), Texten und Fotonachweisen – hier neue Arten ergänzen |
+| `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Klassen, Familien) und `en.js` (englische Steckbriefe) |
 | `img/` | Fotos (500 px breit) |
 | `sw.js` | Service Worker: speichert App und Fotos für die Offline-Nutzung |
 | `manifest.webmanifest`, `icons/` | Name, Symbol und Farben der installierten App |
@@ -55,7 +55,7 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 **Einmalig einrichten:** Unter *Settings → Pages → Build and deployment → Source* „**GitHub Actions**“ auswählen.
 
 ## 📷 Bildnachweis
-Alle Fotos stammen von [Wikimedia Commons](https://commons.wikimedia.org/) und stehen unter freien Lizenzen (CC BY, CC BY-SA oder gemeinfrei). Fotograf, Lizenz und Link zur Originaldatei stehen in der App unter jedem Bild und in `data.js`. Nicht alle Fotos wurden im Roten Meer aufgenommen. Schriften: siehe [fonts/LIZENZ.md](fonts/LIZENZ.md).
+Alle Fotos stammen von [Wikimedia Commons](https://commons.wikimedia.org/) und stehen unter freien Lizenzen (CC BY, CC BY-SA oder gemeinfrei). Fotograf, Lizenz und Link zur Originaldatei stehen in der App unter jedem Bild und in `data.js`. Für die Tiere aus Deutschland folgen die Fotos noch. Schriften: siehe [fonts/LIZENZ.md](fonts/LIZENZ.md).
 
-## 🐟 Bitte beim Schnorcheln
-Fische nie anfassen oder füttern, nicht auf Korallen stehen und Abstand zu Drückerfischen in der Brutzeit halten. Riffschonende Sonnencreme benutzen.
+## 🐾 Bitte bei Tierbeobachtungen
+Wildtiere nie anfassen oder füttern, Abstand halten und Lebensräume schonen. Beim Schnorcheln nicht auf Korallen stehen.

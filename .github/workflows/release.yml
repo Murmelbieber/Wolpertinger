@@ -1,0 +1,27 @@
+name: Release mit ZIP erstellen
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZIP packen
+        run: |
+          mkdir -p wolpertinger
+          cp -r index.html app.js data.js style.css sw.js manifest.webmanifest i18n img icons fonts README.md wolpertinger/
+          sed -i "s/__VERSION__/${GITHUB_REF_NAME}/" wolpertinger/sw.js
+          zip -r wolpertinger-${GITHUB_REF_NAME}.zip wolpertinger
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "wolpertinger-${GITHUB_REF_NAME}.zip" \
+            --title "Wolpertinger $GITHUB_REF_NAME" \
+            --notes "Die App läuft direkt im Browser: https://murmelbieber.github.io/Wolpertinger/ – das ZIP ist nur für alle, die sie selbst hosten wollen."

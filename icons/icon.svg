@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b86b0"/><stop offset="1" stop-color="#063a52"/></linearGradient>
+ </defs>
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <!-- Sterne -->
+ <circle cx="70" cy="90" r="6" fill="#fff" opacity=".5"/><circle cx="446" cy="70" r="5" fill="#fff" opacity=".45"/><circle cx="470" cy="190" r="4" fill="#fff" opacity=".4"/><circle cx="46" cy="210" r="4" fill="#fff" opacity=".4"/>
+ <g stroke="#1d1d3a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Flügel -->
+  <path d="M178 396 C130 396 86 376 60 344 C80 346 92 342 100 336 C76 328 56 310 44 286 C68 292 84 290 96 282 C80 270 70 252 66 232 C110 248 150 270 180 300 Z" fill="#f4f7ff"/>
+  <path d="M334 396 C382 396 426 376 452 344 C432 346 420 342 412 336 C436 328 456 310 468 286 C444 292 428 290 416 282 C432 270 442 252 446 232 C402 248 362 270 332 300 Z" fill="#f4f7ff"/>
+  <!-- Körper -->
+  <path d="M162 520 C164 410 200 372 256 372 C312 372 348 410 350 520 Z" fill="#9a6338"/>
+  <path d="M218 520 C220 426 236 400 256 400 C276 400 292 426 294 520 Z" fill="#f1dcc0" stroke-width="0"/>
+  <!-- Geweih -->
+  <g fill="none" stroke="#1d1d3a" stroke-width="22">
+   <path d="M176 232 C150 196 128 170 92 150 M138 180 C140 150 136 128 124 104 M112 162 C88 166 68 164 46 150"/>
+   <path d="M336 232 C362 196 384 170 420 150 M374 180 C372 150 376 128 388 104 M400 162 C424 166 444 164 466 150"/>
+  </g>
+  <g fill="none" stroke="#ead6a8" stroke-width="10">
+   <path d="M176 232 C150 196 128 170 92 150 M138 180 C140 150 136 128 124 104 M112 162 C88 166 68 164 46 150"/>
+   <path d="M336 232 C362 196 384 170 420 150 M374 180 C372 150 376 128 388 104 M400 162 C424 166 444 164 466 150"/>
+  </g>
+  <!-- Ohren -->
+  <path d="M206 226 C182 170 172 100 186 40 C216 60 240 130 240 212 Z" fill="#b07a4a"/>
+  <path d="M212 206 C196 160 190 110 196 72 C214 96 226 140 228 200 Z" fill="#f2a7b8" stroke-width="0"/>
+  <path d="M306 226 C330 170 340 100 326 40 C296 60 272 130 272 212 Z" fill="#b07a4a"/>
+  <path d="M300 206 C316 160 322 110 316 72 C298 96 286 140 284 200 Z" fill="#f2a7b8" stroke-width="0"/>
+  <!-- Kopf -->
+  <ellipse cx="256" cy="300" rx="112" ry="96" fill="#b07a4a"/>
+ </g>
+ <!-- Schnauze -->
+ <ellipse cx="256" cy="344" rx="56" ry="38" fill="#f1dcc0"/>
+ <!-- Bäckchen -->
+ <ellipse cx="186" cy="334" rx="18" ry="10" fill="#ff7aa8" opacity=".55"/>
+ <ellipse cx="326" cy="334" rx="18" ry="10" fill="#ff7aa8" opacity=".55"/>
+ <!-- Augen -->
+ <g stroke="#1d1d3a" stroke-width="5">
+  <circle cx="212" cy="286" r="24" fill="#fff"/><circle cx="300" cy="286" r="24" fill="#fff"/>
+ </g>
+ <circle cx="216" cy="290" r="13" fill="#1d1d3a"/><circle cx="296" cy="290" r="13" fill="#1d1d3a"/>
+ <circle cx="211" cy="284" r="4.5" fill="#fff"/><circle cx="291" cy="284" r="4.5" fill="#fff"/>
+ <!-- Nase, Mund, Fangzähne -->
+ <path d="M244 326 H268 L256 340 Z" fill="#ff6f91" stroke="#1d1d3a" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M234 352 L240 370 L246 354 Z" fill="#fff" stroke="#1d1d3a" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M278 352 L272 370 L266 354 Z" fill="#fff" stroke="#1d1d3a" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M256 340 V350 M228 348 Q242 360 256 350 Q270 360 284 348" fill="none" stroke="#1d1d3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

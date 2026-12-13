@@ -122,7 +122,10 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 if(ios&&!standalone)$('ioshint').hidden=false;
 const off=$('offline');
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+ // Neue Version aktiv: einmal neu laden, damit neue Tiere und Fotos sofort erscheinen
+ const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{
   off.hidden=false;off.textContent=U('offline');
  }).catch(()=>{});
 }

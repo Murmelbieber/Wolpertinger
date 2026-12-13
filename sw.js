@@ -9,7 +9,7 @@ const CORE=['./','index.html','style.css','app.js','data.js','manifest.webmanife
 const PICS=self.TIERE.flatMap(f=>f.pics.map(p=>p.f));
 
 self.addEventListener('install',e=>{
- e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...CORE,...PICS])).then(()=>self.skipWaiting()));
+ e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...CORE,...PICS].map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wolpertinger-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));

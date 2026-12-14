@@ -9,7 +9,9 @@ const CORE=['./','index.html','style.css','app.js','data.js','manifest.webmanife
 const PICS=self.TIERE.flatMap(f=>f.pics.map(p=>p.f));
 
 self.addEventListener('install',e=>{
- e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...CORE,...PICS].map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
+ // App-Dateien müssen alle da sein; ein einzelnes fehlendes Foto darf das Update aber nicht blockieren
+ const R=u=>new Request(u,{cache:'reload'});
+ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(R)).then(()=>Promise.all(PICS.map(u=>c.add(R(u)).catch(()=>{}))))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wolpertinger-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));

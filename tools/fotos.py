@@ -134,7 +134,7 @@ def pruefen():
     err += [f'doppelte id: {i}' for i in sorted({i for i in ids if ids.count(i) > 1})]
     err += [f'doppelter wiss. Name: {s}' for s in sorted({s for s in scis if scis.count(s) > 1})]
     for x in t:
-        if x['k'] not in ('saeuger', 'fische', 'amphibien', 'reptilien', 'wirbellose'):
+        if x['k'] not in ('saeuger', 'voegel', 'fische', 'amphibien', 'reptilien', 'wirbellose'):
             err.append(f'{x["id"]}: unbekannte Klasse {x["k"]}')
         if x['id'] not in en or len(en[x['id']]) != 7:
             err.append(f'{x["id"]}: englischer Text fehlt oder unvollständig')

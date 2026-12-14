@@ -134,3 +134,12 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .cmpx{border:0;background:none;min-width:36px;min-height:36px;border-radius:10px;font-size:16px}
 @media (min-width:700px){.cmpseg{order:0;flex:0 1 auto}}
 .fbadge{font-size:12px;font-weight:600;color:#fff;background:#7a4bd1;border-radius:99px;padding:1px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Regionen mit Fortschritt */
+.regrow{margin-top:6px}
+.regrow .chips button{display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-height:44px;padding:4px 14px;border-radius:14px;text-align:left;line-height:1.2}
+.regrow .rc{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.rbar{display:block;height:4px;border-radius:99px;background:light-dark(rgba(11,37,51,.14),rgba(230,243,247,.18));overflow:hidden}
+.rbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .4s}
+.regrow .chips button[aria-pressed=true] .rbar{background:light-dark(rgba(255,255,255,.3),rgba(6,32,44,.25))}
+.regrow .chips button.done .rc::after{content:' ✓'}

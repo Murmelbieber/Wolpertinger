@@ -12,6 +12,11 @@ const fmt=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 let seen={};
 try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let view='all', grp='Alle';
+// Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
+const RO=[...new Set(self.TIERE.map(f=>f.r))];
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊'};
+const RKEY='wolpertinger-region';
+let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
 let cmp=null, cview='';
 // --- Sprache ---
@@ -41,6 +46,9 @@ function render(){
  document.querySelectorAll('[data-ta]').forEach(el=>{el.title=U(el.dataset.ta);el.setAttribute('aria-label',U(el.dataset.ta))});
  if(!$('offline').hidden)$('offline').textContent=U('offline');
  gEl.innerHTML=groups.map((g,i)=>`<button id="g-${i}" aria-pressed="${g===grp}" data-g="${esc(g)}">${EMO[g]} ${esc(KN(g))}</button>`).join('');
+ $('regions').innerHTML=RO.map(r=>`<button data-r="${esc(r)}" aria-pressed="${r===reg}"><span>${REMO[r]||'📍'} ${esc(RN(r))}</span><small class="rc"></small><i class="rbar" aria-hidden="true"><i></i></i></button>`).join('');
+ $('r-all').setAttribute('aria-pressed',reg==='Alle');
+ {const c=$('regions'),b=c.querySelector('[aria-pressed=true]');if(b)requestAnimationFrame(()=>c.scrollLeft+=b.getBoundingClientRect().left-c.getBoundingClientRect().left-8)}
  $('grid').innerHTML=D.map((f,fi)=>{
  const t=TR(f);
  const pics=!f.pics.length?`<figure class="nopic"><span aria-hidden="true">${EMO[f.k]}</span><figcaption>${esc(U('nopic'))}</figcaption></figure>`:f.pics.map(p=>`<figure>${p.l?`<figcaption>${esc(LB(p.l))}</figcaption>`:''}<img src="${esc(p.f)}" alt="${esc(t.n)}" ${fi>3?'loading="lazy"':''} decoding="async"></figure>`).join('');
@@ -82,6 +90,10 @@ function paint(){
   t.querySelector('small').textContent=on?U('on').replace('{d}',fmt(seen[f.id])):'';
  }
  $('cnt').textContent=n;
+ // Fortschritt je Region auf den Regions-Chips
+ $('regions').querySelectorAll('button').forEach(b=>{const all=D.filter(f=>f.r===b.dataset.r),k=all.filter(f=>seen[f.id]).length;
+  b.querySelector('.rc').textContent=k+'/'+all.length;b.querySelector('.rbar i').style.width=(k/Math.max(1,all.length)*100)+'%';
+  b.title=U('reg_prog').replace('{r}',RN(b.dataset.r)).replace('{k}',k).replace('{n}',all.length);b.classList.toggle('done',k===all.length)});
  $('barfill').style.width=(n/D.length*100)+'%';
  $('cmpbar').hidden=!cmp;
  if(cmp){
@@ -94,7 +106,7 @@ function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
  for(const f of D){
   const on=!!seen[f.id], fr=!!(cmp&&cmp.set.has(f.id));
-  const ok=(grp==='Alle'||f.k===grp)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note).toLowerCase().includes(q));
+  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note).toLowerCase().includes(q));
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
@@ -116,6 +128,10 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 function setGroup(g){grp=g;$('g-all').setAttribute('aria-pressed',g==='Alle');gEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));filter()}
 gEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setGroup(grp===b.dataset.g?'Alle':b.dataset.g)});
 $('g-all').addEventListener('click',()=>{setGroup('Alle');gEl.scrollTo({left:0,behavior:'smooth'})});
+// Region wählen; nochmal tippen zeigt wieder alle Regionen
+function setRegion(r){reg=r;try{localStorage.setItem(RKEY,r)}catch(_){}$('r-all').setAttribute('aria-pressed',r==='Alle');$('regions').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===r));filter()}
+$('regions').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setRegion(reg===b.dataset.r?'Alle':b.dataset.r)});
+$('r-all').addEventListener('click',()=>{setRegion('Alle');$('regions').scrollTo({left:0,behavior:'smooth'})});
 // Andere Tabs/Fenster derselben App synchron halten
 addEventListener('storage',e=>{if(e.key===KEY){try{seen=JSON.parse(e.newValue)||{}}catch(_){seen={}}paint()}});
 const lbh=()=>document.documentElement.style.setProperty('--lbh',$('langbar').offsetHeight+'px');

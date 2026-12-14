@@ -1,6 +1,6 @@
 # 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 10 Tiere aus den Alpen und die Meeresbewohner der Makadi Bay im Roten Meer – zusammen 184 Tiere. Jeden Tag kommen neue dazu.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 10 Tiere vom Mittelmeer und die Meeresbewohner der Makadi Bay im Roten Meer – zusammen 204 Tiere. Jeden Tag kommen neue dazu.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 
@@ -30,6 +30,7 @@ Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Daten�
 ## ✨ Funktionen
 - Fotos der Arten, teils mit mehreren Bildern zum Wischen (Männchen, Weibchen, Jungtier)
 - Suche und Filter nach Klasse (Säugetiere, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
+- 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
 - Datum, an dem du ein Tier zuerst gesehen hast
 - 👥 **Mit Freunden vergleichen:** Dein QR-Code bzw. Link enthält deine gesehenen Tiere. Wer ihn scannt oder öffnet, sieht sofort „Beide“, „Nur ich“ und „Nur *Name*“ als Filter, und auf jeder Karte steht, ob der Freund das Tier schon gesehen hat. Freunde werden gespeichert und können jederzeit wieder verglichen werden. Ganz ohne Server oder Konto, deine eigenen Häkchen bleiben unverändert.

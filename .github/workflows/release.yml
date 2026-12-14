@@ -15,7 +15,7 @@ jobs:
       - name: ZIP packen
         run: |
           mkdir -p wolpertinger
-          cp -r index.html app.js data.js style.css sw.js manifest.webmanifest i18n lib img icons fonts README.md wolpertinger/
+          cp -r index.html app.js avatar.js data.js style.css sw.js manifest.webmanifest i18n lib img icons fonts README.md wolpertinger/
           sed -i "s/__VERSION__/${GITHUB_REF_NAME}/" wolpertinger/sw.js
           zip -r wolpertinger-${GITHUB_REF_NAME}.zip wolpertinger
       - name: Release veröffentlichen

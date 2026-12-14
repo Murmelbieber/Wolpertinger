@@ -143,3 +143,26 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .rbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .4s}
 .regrow .chips button[aria-pressed=true] .rbar{background:light-dark(rgba(255,255,255,.3),rgba(6,32,44,.25))}
 .regrow .chips button.done .rc::after{content:' ✓'}
+
+/* Eigenes Wolpertinger-Profil */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mebtn{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#fff;padding:0;max-width:110px}
+.meav{display:block;width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.14);box-shadow:0 0 0 2px rgba(255,255,255,.35);position:relative}
+.meav svg,.wpav svg{display:block;width:100%;height:100%}
+.meav::after{content:'✎';position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--deep);font-size:14px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.melabel{font:600 13px/1.2 Inter,sans-serif;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.mebtn:hover .meav{background:rgba(255,255,255,.22)}
+.mebig{position:sticky;top:-22px;z-index:1;margin:0 -22px;padding:10px 0 8px;background:#fff;border-bottom:1px solid #dbe9ee}
+.mebig svg{display:block;width:min(36vw,150px)!important;height:auto!important;margin:0 auto;border-radius:28px;background:linear-gradient(180deg,#0b86b0,#063a52)}
+.medlg{width:min(94vw,460px)}
+.meh3{font:700 16px/1.2 Outfit,Inter,sans-serif;margin:16px 0 8px}
+.opts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
+.opts::-webkit-scrollbar{display:none}
+.opts button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;border:2px solid #dbe9ee;background:#f5fafc;border-radius:14px;padding:6px 4px;font-size:12px;line-height:1.15;color:#063a52}
+.opts button svg{width:58px;height:58px;border-radius:12px;background:#0b6f93}
+.opts button[aria-checked=true]{border-color:#0b86b0;background:#e0f2f8;font-weight:600}
+.opts .sw{width:40px;height:40px;border-radius:50%;margin:9px 0;box-shadow:inset 0 0 0 3px rgba(29,29,58,.8)}
+.wpav{display:inline-block;width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(180deg,#0b86b0,#063a52)}
+.frlist li>span.wpav{flex:none;display:block}
+.opts{position:relative}
+.cmpwho .wpav{width:28px;height:28px;border-radius:8px;vertical-align:middle;margin-right:6px}

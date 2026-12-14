@@ -1,6 +1,6 @@
 # 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 10 Tiere vom Mittelmeer und die Meeresbewohner der Makadi Bay im Roten Meer – zusammen 204 Tiere. Jeden Tag kommen neue dazu.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 10 Tiere vom Mittelmeer und die Meeresbewohner und 28 Vögel der Makadi Bay am Roten Meer – zusammen 232 Tiere. Jeden Tag kommen neue dazu.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 
@@ -29,7 +29,7 @@ Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Daten�
 
 ## ✨ Funktionen
 - Fotos der Arten, teils mit mehreren Bildern zum Wischen (Männchen, Weibchen, Jungtier)
-- Suche und Filter nach Klasse (Säugetiere, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
+- Suche und Filter nach Klasse (Säugetiere, Vögel, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
 - 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
 - Datum, an dem du ein Tier zuerst gesehen hast
@@ -45,7 +45,7 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | Datei | Zweck |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Die App |
-| `data.js` | Alle Tiere mit Klasse (`k`), Region (`r`), Texten und Fotonachweisen – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
+| `data.js` | Alle Tiere mit Klasse (`k`: saeuger, voegel, fische, amphibien, reptilien, wirbellose), Region (`r`), Texten und Fotonachweisen – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
 | `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Klassen, Familien) und `en.js` (englische Steckbriefe) |
 | `img/` | Fotos als WebP (500 px breit, ca. 40 % kleiner als JPEG) |
 | `PLAN.md` | Geplante Funktionen; der tägliche Lauf baut jeweils den obersten offenen Punkt |

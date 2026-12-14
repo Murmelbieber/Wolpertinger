@@ -1,9 +1,9 @@
 {
-// Reihenfolge: nach Klasse (Säugetiere, Fische, Amphibien, Reptilien, Wirbellose), darin nach Familie wie in data.js
-const KO=['saeuger','fische','amphibien','reptilien','wirbellose'];
+// Reihenfolge: nach Klasse (Säugetiere, Vögel, Fische, Amphibien, Reptilien, Wirbellose), darin nach Familie wie in data.js
+const KO=['saeuger','voegel','fische','amphibien','reptilien','wirbellose'];
 const GO=[...new Set(self.TIERE.map(f=>f.g))];
 const D=self.TIERE.map((f,i)=>({f,i})).sort((x,y)=>KO.indexOf(x.f.k)-KO.indexOf(y.f.k)||GO.indexOf(x.f.g)-GO.indexOf(y.f.g)||x.i-y.i).map(x=>x.f);
-const EMO={saeuger:'🦊',fische:'🐟',amphibien:'🐸',reptilien:'🦎',wirbellose:'🐙'};
+const EMO={saeuger:'🦊',voegel:'🐦',fische:'🐟',amphibien:'🐸',reptilien:'🦎',wirbellose:'🐙'};
 const KEY='wolpertinger-seen-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

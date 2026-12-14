@@ -42,11 +42,21 @@
  <p class="frtxt small" id="frnone" data-t="cmp_none"></p>
  <div class="qrbtns"><button id="frclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="medlg" class="qrdlg frdlg medlg" aria-labelledby="meh">
+ <h2 id="meh" data-t="me_title"></h2>
+ <div id="mebig" class="mebig"></div>
+ <p class="frtxt" data-t="me_intro"></p>
+ <label class="frname"><span data-t="me_name"></span><input id="meinput" type="text" maxlength="24" autocomplete="nickname"></label>
+ <div id="meparts"></div>
+ <div class="qrbtns"><button id="merand" class="pill ghost" data-t="me_rand"></button><button id="medone" class="pill" data-t="me_done"></button></div>
+</dialog>
 <header class="band">
  <svg class="waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#fff"/></svg>
  <div class="wrap">
-  <h1>Wolpertinger</h1>
-  <p class="sub" data-t="sub">Alle Tiere der Welt sammeln</p>
+  <div class="hero">
+   <div><h1>Wolpertinger</h1><p class="sub" data-t="sub">Alle Tiere der Welt sammeln</p></div>
+   <button id="me" class="mebtn" data-ta="me_edit"><span id="meav" class="meav"></span><span id="melabel" class="melabel"></span></button>
+  </div>
   <p id="intro"></p>
   <div class="prog"><b id="cnt">0</b><span id="of"></span><div class="bar"><i id="barfill"></i></div></div>
   <div class="save" id="save" data-t="save"></div>
@@ -91,6 +101,7 @@
 <script src="i18n/ui.js"></script>
 <script src="i18n/en.js"></script>
 <script src="lib/qrcode.js"></script>
+<script src="avatar.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

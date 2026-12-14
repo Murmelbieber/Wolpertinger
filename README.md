@@ -33,6 +33,7 @@ Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Daten�
 - 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
 - Datum, an dem du ein Tier zuerst gesehen hast
+- 🦌🐇 **Du bist ein Wolpertinger:** Oben rechts dein Profil antippen, dir einen Namen geben und dein Profilbild zusammenbauen: 5 Hasenformen (Feldhase, Schneehase, Widder, Zwergkaninchen, Wuschel), 6 Fellfarben, 6 Geweihe (Rehbock, Hirsch, Elch, Steinbock, Einhorn oder keins) und 5 Arten Reißzähne (Hasenzähne, Fangzähne, Säbelzähne, Hauer oder keine), oder 🎲 Zufall. Gespeichert auf dem Gerät; im Freunde-Vergleich sehen Freunde deinen Wolpertinger.
 - 👥 **Mit Freunden vergleichen:** Dein QR-Code bzw. Link enthält deine gesehenen Tiere. Wer ihn scannt oder öffnet, sieht sofort „Beide“, „Nur ich“ und „Nur *Name*“ als Filter, und auf jeder Karte steht, ob der Freund das Tier schon gesehen hat. Freunde werden gespeichert und können jederzeit wieder verglichen werden. Ganz ohne Server oder Konto, deine eigenen Häkchen bleiben unverändert.
 - 📤 Teilen-Knopf oben neben den Flaggen: zeigt einen QR-Code mit dem App-Link zum Weitergeben
 - 🇩🇪 🇬🇧 Deutsch und Englisch, umschaltbar über die Flaggen ganz oben (Deutsch ist voreingestellt, die Wahl wird gemerkt)
@@ -49,6 +50,7 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | `img/` | Fotos als WebP (500 px breit, ca. 40 % kleiner als JPEG) |
 | `PLAN.md` | Geplante Funktionen; der tägliche Lauf baut jeweils den obersten offenen Punkt |
 | `tools/fotos.py` | Fotos von Wikimedia Commons suchen, Lizenz prüfen, als WebP speichern und den Nachweis für `data.js` ausgeben; prüft auch `data.js` und `i18n/en.js` |
+| `avatar.js` | Baukasten für das Wolpertinger-Profilbild (SVG-Teile); neue Teile immer **am Ende** einer Liste anhängen, damit gespeicherte Profile gleich bleiben |
 | `lib/qrcode.js` | QR-Code-Erzeugung für den Freunde-Vergleich ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT-Lizenz) |
 | `sw.js` | Service Worker: speichert App und Fotos für die Offline-Nutzung |
 | `manifest.webmanifest`, `icons/` | Name, Symbol und Farben der installierten App |

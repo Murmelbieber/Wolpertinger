@@ -97,7 +97,7 @@ function paint(){
  $('barfill').style.width=(n/D.length*100)+'%';
  $('cmpbar').hidden=!cmp;
  if(cmp){
-  $('cmpwho').textContent='👥 '+U('cmp_with').replace('{f}',cmp.name);
+  $('cmpwho').innerHTML=(cmp.a?`<span class="wpav">${self.WOLP.svg(self.WOLP.dec(cmp.a))}</span>`:'👥 ')+esc(U('cmp_with').replace('{f}',cmp.name));
   document.querySelectorAll('#cmpseg button').forEach(b=>{b.textContent=U('cmp_'+b.dataset.c).replace('{f}',cmp.name).replace('{n}',c[b.dataset.c]);b.setAttribute('aria-pressed',b.dataset.c===cview)});
  }
  filter();
@@ -186,10 +186,10 @@ function decSeen(str){
  return set;
 }
 const myName=()=>$('myname').value.trim().slice(0,24);
-const myLink=()=>APPURL+'#f='+encodeURIComponent(myName()||U('cmp_anon'))+'&s='+encSeen();
+const myLink=()=>APPURL+'#f='+encodeURIComponent(myName()||U('cmp_anon'))+'&a='+self.WOLP.enc(av)+'&s='+encSeen();
 function startCmp(name){
  const fr=friends[name];if(!fr)return;
- cmp={name,set:decSeen(fr.s)};cview='';
+ cmp={name,set:decSeen(fr.s),a:fr.a};cview='';
  if(fdlg.open)fdlg.close();
  paint();const h=document.querySelector('header');scrollTo({top:h.offsetTop+h.offsetHeight-$('langbar').offsetHeight,behavior:'smooth'});
 }
@@ -203,7 +203,7 @@ function drawQR(){
 function listFriends(){
  const names=Object.keys(friends).sort((a,b)=>a.localeCompare(b));
  $('frnone').hidden=names.length>0;
- $('frlist').innerHTML=names.map(nm=>`<li><span><b>${esc(nm)}</b><small>${esc(U('cmp_count').replace('{n}',decSeen(friends[nm].s).size))} · ${esc(fmt(friends[nm].t))}</small></span>
+ $('frlist').innerHTML=names.map(nm=>`<li><span class="wpav">${self.WOLP.svg(self.WOLP.dec(friends[nm].a))}</span><span><b>${esc(nm)}</b><small>${esc(U('cmp_count').replace('{n}',decSeen(friends[nm].s).size))} · ${esc(fmt(friends[nm].t))}</small></span>
   <button class="pill" data-go="${esc(nm)}">${esc(U('cmp_go'))}</button><button class="frdel" data-del="${esc(nm)}" title="${esc(U('cmp_del').replace('{f}',nm))}" aria-label="${esc(U('cmp_del').replace('{f}',nm))}">✕</button></li>`).join('');
 }
 function openFriends(){
@@ -212,7 +212,7 @@ function openFriends(){
 }
 $('myname').value=localStorage.getItem(NKEY)||'';
 let qrT;
-$('myname').addEventListener('input',()=>{try{localStorage.setItem(NKEY,myName())}catch(e){}clearTimeout(qrT);qrT=setTimeout(drawQR,200)});
+$('myname').addEventListener('input',()=>{try{localStorage.setItem(NKEY,myName())}catch(e){}$('meinput').value=$('myname').value;showMe();clearTimeout(qrT);qrT=setTimeout(drawQR,200)});
 $('friends').addEventListener('click',openFriends);
 $('frclose').addEventListener('click',()=>fdlg.close?fdlg.close():fdlg.removeAttribute('open'));
 fdlg.addEventListener('click',e=>{
@@ -234,10 +234,33 @@ function importFromHash(){
  const h=new URLSearchParams(location.hash.slice(1));
  if(!h.has('s'))return;
  const name=(h.get('f')||'').trim().slice(0,24)||U('cmp_anon');
- friends[name]={s:h.get('s'),t:today()};saveFriends();
+ friends[name]={s:h.get('s'),t:today(),a:(h.get('a')||'').slice(0,8)};saveFriends();
  history.replaceState(null,'',location.pathname+location.search);
  startCmp(name);
 }
+// --- Eigenes Profil: Du bist ein Wolpertinger mit Namen und selbst gebautem Profilbild ---
+// Der Name ist derselbe wie beim Freunde-Vergleich; das Bild steckt als kurzer Code (avatar.js) auch im Vergleichslink.
+const AKEY='wolpertinger-avatar', medlg=$('medlg'), W=self.WOLP;
+let av=W.dec(localStorage.getItem(AKEY));
+function showMe(){$('meav').innerHTML=W.svg(av);$('melabel').textContent=myName()||U('me_title')}
+const PARTS=[['form','forms'],['fur','furs'],['ant','ants'],['fang','fangs']];
+function drawParts(){
+ const wp=U('wp');
+ $('mebig').innerHTML=W.svg(av);
+ $('meparts').innerHTML=PARTS.map(([k,names])=>`<h3 class="meh3" id="mp-${k}">${esc(wp[k])}</h3><div class="opts" role="radiogroup" aria-labelledby="mp-${k}">`+
+  Array.from({length:W.N[k]},(_,i)=>`<button role="radio" aria-checked="${av[k]===i}" data-k="${k}" data-v="${i}">${k==='fur'?`<span class="sw" style="background:${W.FUR[i]}"></span>`:W.svg({...av,[k]:i})}<span>${esc(wp[names][i]||'')}</span></button>`).join('')+'</div>').join('');
+ // Gewähltes Teil in die Mitte der Reihe schieben (ohne den Dialog selbst zu scrollen)
+ $('meparts').querySelectorAll('.opts').forEach(o=>{const b=o.querySelector('[aria-checked=true]');if(b)o.scrollLeft=b.offsetLeft-(o.clientWidth-b.offsetWidth)/2});
+}
+function setAv(a){av=a;try{localStorage.setItem(AKEY,W.enc(av))}catch(e){}showMe();drawParts();if(fdlg.open)drawQR()}
+$('me').addEventListener('click',()=>{$('meinput').value=$('myname').value;drawParts();medlg.showModal?medlg.showModal():medlg.setAttribute('open','')});
+$('meparts').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)setAv({...av,[b.dataset.k]:+b.dataset.v})});
+$('merand').addEventListener('click',()=>setAv(W.random()));
+$('medone').addEventListener('click',()=>medlg.close?medlg.close():medlg.removeAttribute('open'));
+medlg.addEventListener('click',e=>{if(e.target===medlg)medlg.close()});
+$('meinput').addEventListener('input',()=>{$('myname').value=$('meinput').value;try{localStorage.setItem(NKEY,myName())}catch(e){}showMe()});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{showMe();if(medlg.open)drawParts()},0));
+showMe();
 addEventListener('hashchange',importFromHash);
 importFromHash();
 }

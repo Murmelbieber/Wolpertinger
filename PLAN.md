@@ -3,7 +3,7 @@
 Der tägliche Lauf baut pro Tag **eine** Funktion. Er nimmt dabei immer den **obersten offenen Punkt** (`- [ ]`) aus dieser Liste, hakt ihn danach ab (`- [x]`, mit Datum und PR-Nummer) und baut erst dann eigene Ideen, wenn hier nichts mehr offen ist. Neue Wünsche einfach hier eintragen.
 
 ## Mein Wolpertinger (Profil mit eigenem Namen und Profilbild)
-Wird gerade separat gebaut (eigener Auftrag vom 14.12.2026), **nicht** im täglichen Lauf. Spätere Erweiterungen dazu erst eintragen, wenn die Grundfunktion in `main` ist.
+Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/project-thread-qt6wy1`): Name, Profilbild aus Hasenform, Fell, Geweih und Reißzähnen (`avatar.js`), Bild im Freunde-Vergleich. Neue Teile in `avatar.js` nur **am Ende** einer Liste anhängen. Erweiterungen (z. B. Flügel) als offene Punkte unten eintragen.
 
 ## Offene Punkte
 - [ ] Sicherung: Fortschritt als Datei exportieren und wieder importieren

@@ -12,6 +12,8 @@ const fmt=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 let seen={};
 try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let view='all', grp='Alle';
+// Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
+let cmp=null, cview='';
 // --- Sprache ---
 const LKEY='wolpertinger-lang', LANGS=['de','en'];
 const PL={en:{Erwachsen:'Adult',Jungtier:'Juvenile',Weibchen:'Female','Männchen':'Male',Normal:'Normal','Gelbe Form':'Yellow form'}};
@@ -47,7 +49,7 @@ function render(){
  <div class="gal">${pics}</div>${vars}
  <div class="cred">${f.pics[0]?credit(f.pics[0]):''}</div>
  <div class="body">
-  <div class="fam">${esc(GN(f.g))}<span class="region">${esc(RN(f.r))}</span></div>
+  <div class="fam">${esc(GN(f.g))}<span class="region">${esc(RN(f.r))}</span><span class="fbadge" hidden></span></div>
   <h3>${esc(t.n)}</h3><div class="sci">${esc(f.sci)}</div>
   <p class="note">${esc(t.note)}</p>
   <details><summary>${esc(U('profile'))}</summary>
@@ -68,23 +70,31 @@ function bindGal(){
 $('langbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.lang||b.dataset.lang===lang)return;lang=b.dataset.lang;try{localStorage.setItem(LKEY,lang)}catch(_){}render()});
 
 function paint(){
- let n=0;
+ let n=0;const c={both:0,me:0,them:0};
  for(const f of D){
-  const el=$('fish-'+f.id), on=!!seen[f.id];
+  const el=$('fish-'+f.id), on=!!seen[f.id], fr=!!(cmp&&cmp.set.has(f.id));
   if(on)n++;
+  if(cmp){if(on&&fr)c.both++;else if(on)c.me++;else if(fr)c.them++}
+  const fb=el.querySelector('.fbadge');fb.hidden=!fr;
+  if(fr){fb.textContent='👤 '+cmp.name+' ✓';fb.title=U('cmp_badge').replace('{f}',cmp.name)}
   el.classList.toggle('on',on);
   const t=el.querySelector('.tick');t.setAttribute('aria-pressed',on);
   t.querySelector('small').textContent=on?U('on').replace('{d}',fmt(seen[f.id])):'';
  }
  $('cnt').textContent=n;
  $('barfill').style.width=(n/D.length*100)+'%';
+ $('cmpbar').hidden=!cmp;
+ if(cmp){
+  $('cmpwho').textContent='👥 '+U('cmp_with').replace('{f}',cmp.name);
+  document.querySelectorAll('#cmpseg button').forEach(b=>{b.textContent=U('cmp_'+b.dataset.c).replace('{f}',cmp.name).replace('{n}',c[b.dataset.c]);b.setAttribute('aria-pressed',b.dataset.c===cview)});
+ }
  filter();
 }
 function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
  for(const f of D){
-  const on=!!seen[f.id];
-  const ok=(grp==='Alle'||f.k===grp)&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note).toLowerCase().includes(q));
+  const on=!!seen[f.id], fr=!!(cmp&&cmp.set.has(f.id));
+  const ok=(grp==='Alle'||f.k===grp)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note).toLowerCase().includes(q));
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
@@ -141,4 +151,77 @@ $('sharelink').addEventListener('click',async()=>{
  if(navigator.share){try{await navigator.share({title:'Wolpertinger',text:U('dl'),url:APPURL})}catch(_){}return}
  try{await navigator.clipboard.writeText(APPURL);b.textContent=U('copied');setTimeout(()=>b.textContent=U('sharelink'),2000)}catch(_){prompt('',APPURL)}
 });
+// --- Mit Freunden vergleichen (ohne Server: die Liste steckt als Bitfeld im Link) ---
+// Bit i = Tier Nummer i in data.js. Deshalb neue Tiere in data.js immer nur ANHÄNGEN, nie einfügen oder umsortieren.
+const FKEY='wolpertinger-friends', NKEY='wolpertinger-name', fdlg=$('frdlg');
+let friends={};
+try{friends=JSON.parse(localStorage.getItem(FKEY))||{}}catch(e){}
+const saveFriends=()=>{try{localStorage.setItem(FKEY,JSON.stringify(friends))}catch(e){}};
+const b64u=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function encSeen(){
+ const b=new Uint8Array(Math.ceil(self.TIERE.length/8));
+ self.TIERE.forEach((f,i)=>{if(seen[f.id])b[i>>3]|=1<<(i&7)});
+ return b64u(b);
+}
+function decSeen(str){
+ const set=new Set();
+ try{const bin=atob(String(str).replace(/-/g,'+').replace(/_/g,'/'));
+  self.TIERE.forEach((f,i)=>{if((i>>3)<bin.length&&(bin.charCodeAt(i>>3)>>(i&7))&1)set.add(f.id)})}catch(e){}
+ return set;
+}
+const myName=()=>$('myname').value.trim().slice(0,24);
+const myLink=()=>APPURL+'#f='+encodeURIComponent(myName()||U('cmp_anon'))+'&s='+encSeen();
+function startCmp(name){
+ const fr=friends[name];if(!fr)return;
+ cmp={name,set:decSeen(fr.s)};cview='';
+ if(fdlg.open)fdlg.close();
+ paint();const h=document.querySelector('header');scrollTo({top:h.offsetTop+h.offsetHeight-$('langbar').offsetHeight,behavior:'smooth'});
+}
+function endCmp(){cmp=null;cview='';paint()}
+function drawQR(){
+ const url=myLink();
+ try{const q=qrcode(0,'M');q.addData(url);q.make();$('myqr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){$('myqr').textContent=url}
+ $('myqr').setAttribute('aria-label','QR-Code: '+url);
+ $('mysum').textContent=U('cmp_mine').replace('{n}',Object.keys(seen).filter(id=>D.some(f=>f.id===id)).length);
+}
+function listFriends(){
+ const names=Object.keys(friends).sort((a,b)=>a.localeCompare(b));
+ $('frnone').hidden=names.length>0;
+ $('frlist').innerHTML=names.map(nm=>`<li><span><b>${esc(nm)}</b><small>${esc(U('cmp_count').replace('{n}',decSeen(friends[nm].s).size))} · ${esc(fmt(friends[nm].t))}</small></span>
+  <button class="pill" data-go="${esc(nm)}">${esc(U('cmp_go'))}</button><button class="frdel" data-del="${esc(nm)}" title="${esc(U('cmp_del').replace('{f}',nm))}" aria-label="${esc(U('cmp_del').replace('{f}',nm))}">✕</button></li>`).join('');
+}
+function openFriends(){
+ drawQR();listFriends();
+ fdlg.showModal?fdlg.showModal():fdlg.setAttribute('open','');
+}
+$('myname').value=localStorage.getItem(NKEY)||'';
+let qrT;
+$('myname').addEventListener('input',()=>{try{localStorage.setItem(NKEY,myName())}catch(e){}clearTimeout(qrT);qrT=setTimeout(drawQR,200)});
+$('friends').addEventListener('click',openFriends);
+$('frclose').addEventListener('click',()=>fdlg.close?fdlg.close():fdlg.removeAttribute('open'));
+fdlg.addEventListener('click',e=>{
+ if(e.target===fdlg){fdlg.close();return}
+ const g=e.target.closest('[data-go]');if(g){startCmp(g.dataset.go);return}
+ const d=e.target.closest('[data-del]');
+ if(d){delete friends[d.dataset.del];saveFriends();if(cmp&&cmp.name===d.dataset.del)endCmp();listFriends()}
+});
+$('mylink').addEventListener('click',async()=>{
+ const b=$('mylink'),url=myLink();
+ if(navigator.share){try{await navigator.share({title:'Wolpertinger',text:U('cmp_text'),url})}catch(_){}return}
+ try{await navigator.clipboard.writeText(url);b.textContent=U('copied');setTimeout(()=>b.textContent=U('cmp_send'),2000)}catch(_){prompt('',url)}
+});
+$('cmpseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cview=cview===b.dataset.c?'':b.dataset.c;paint()});
+$('cmpx').addEventListener('click',endCmp);
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(fdlg.open){drawQR();listFriends()}},0));
+// Link eines Freundes geöffnet (#f=Name&s=…): Liste speichern und gleich vergleichen. Die eigenen Häkchen bleiben unberührt.
+function importFromHash(){
+ const h=new URLSearchParams(location.hash.slice(1));
+ if(!h.has('s'))return;
+ const name=(h.get('f')||'').trim().slice(0,24)||U('cmp_anon');
+ friends[name]={s:h.get('s'),t:today()};saveFriends();
+ history.replaceState(null,'',location.pathname+location.search);
+ startCmp(name);
+}
+addEventListener('hashchange',importFromHash);
+importFromHash();
 }

@@ -30,6 +30,18 @@
  <p class="qrurl">murmelbieber.github.io/Wolpertinger</p>
  <div class="qrbtns"><button id="sharelink" class="pill" data-t="sharelink"></button><button id="qrclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="frdlg" class="qrdlg frdlg" aria-labelledby="frh">
+ <h2 id="frh" data-t="cmp_title"></h2>
+ <p class="frtxt" data-t="cmp_intro"></p>
+ <label class="frname"><span data-t="cmp_name"></span><input id="myname" type="text" maxlength="24" autocomplete="nickname"></label>
+ <div id="myqr" class="myqr" role="img"></div>
+ <p class="frtxt small" id="mysum"></p>
+ <div class="qrbtns"><button id="mylink" class="pill" data-t="cmp_send"></button></div>
+ <h3 class="frh3" data-t="cmp_friends"></h3>
+ <ul id="frlist" class="frlist"></ul>
+ <p class="frtxt small" id="frnone" data-t="cmp_none"></p>
+ <div class="qrbtns"><button id="frclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <header class="band">
  <svg class="waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#fff"/></svg>
  <div class="wrap">
@@ -39,6 +51,7 @@
   <div class="prog"><b id="cnt">0</b><span id="of"></span><div class="bar"><i id="barfill"></i></div></div>
   <div class="save" id="save" data-t="save"></div>
   <div class="appbar">
+   <button id="friends" class="pill" data-t="cmp_btn"></button>
    <button id="install" class="pill" data-t="install" hidden></button>
    <span id="offline" class="offline" hidden></span>
   </div>
@@ -55,6 +68,15 @@
     <button id="f-seen" aria-pressed="false" data-f="seen" data-t="seen"></button>
    </div>
   </div>
+  <div class="row cmpbar" id="cmpbar" hidden>
+   <span class="cmpwho" id="cmpwho"></span>
+   <div class="cmpseg" role="group" id="cmpseg">
+    <button data-c="both" aria-pressed="false"></button>
+    <button data-c="me" aria-pressed="false"></button>
+    <button data-c="them" aria-pressed="false"></button>
+   </div>
+   <button class="cmpx" id="cmpx" data-ta="cmp_end">✕</button>
+  </div>
   <div class="row famrow" role="group" aria-label="Klasse"><button class="chip" id="g-all" aria-pressed="true" data-t="all"></button><div class="chips" id="groups"></div></div>
  </div>
 </div>
@@ -67,6 +89,7 @@
 <script src="data.js"></script>
 <script src="i18n/ui.js"></script>
 <script src="i18n/en.js"></script>
+<script src="lib/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

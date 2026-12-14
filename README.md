@@ -45,12 +45,15 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | `index.html`, `style.css`, `app.js` | Die App |
 | `data.js` | Alle Tiere mit Klasse (`k`), Region (`r`), Texten und Fotonachweisen – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
 | `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Klassen, Familien) und `en.js` (englische Steckbriefe) |
-| `img/` | Fotos (500 px breit) |
+| `img/` | Fotos als WebP (500 px breit, ca. 40 % kleiner als JPEG) |
+| `tools/fotos.py` | Fotos von Wikimedia Commons suchen, Lizenz prüfen, als WebP speichern und den Nachweis für `data.js` ausgeben; prüft auch `data.js` und `i18n/en.js` |
 | `lib/qrcode.js` | QR-Code-Erzeugung für den Freunde-Vergleich ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT-Lizenz) |
 | `sw.js` | Service Worker: speichert App und Fotos für die Offline-Nutzung |
 | `manifest.webmanifest`, `icons/` | Name, Symbol und Farben der installierten App |
 | `.github/workflows/pages.yml` | Veröffentlicht bei jedem Push auf `main` automatisch auf GitHub Pages |
 | `.github/workflows/release.yml` | Erstellt bei einem Tag `v…` ein Release mit ZIP zum Selbst-Hosten |
+
+**Neues Foto einbinden:** `python3 tools/fotos.py suchen "Capra ibex"`, dann `python3 tools/fotos.py holen steinbock "File:….jpg"` – die ausgegebene Zeile kommt in `pics` des Tiers. Zum Schluss `python3 tools/fotos.py pruefen`.
 
 **Lokal testen:** `python3 -m http.server` im Ordner starten und http://localhost:8000 öffnen (direkt als Datei geöffnet funktioniert der Offline-Modus nicht).
 

@@ -25,7 +25,19 @@ jobs:
       - name: Webseite zusammenstellen
         run: |
           mkdir _site
-          cp -r index.html app.js data.js style.css sw.js manifest.webmanifest i18n img icons fonts qr-code.png qr-code.svg qr-teilen.png _site/
+          # Alles übernehmen außer Entwickler-Dateien, damit neue Ordner (z. B. lib/) nicht vergessen werden
+          tar --exclude='./.git*' --exclude='./tools' --exclude='./README.md' --exclude='./_site' -cf - . | tar -xf - -C _site
+          # Prüfen, ob alle Dateien da sind, die der Service Worker speichern will; sonst kommen Updates nie an
+          python3 - <<'PY'
+          import os, re, json, subprocess
+          sw = open('_site/sw.js', encoding='utf-8').read()
+          core = re.findall(r"'([^']+)'", re.search(r"CORE=\[(.*?)\];", sw, re.S).group(1))
+          pics = json.loads(subprocess.check_output(['node', '-e', "globalThis.self=globalThis;require('./_site/data.js');console.log(JSON.stringify(self.TIERE.flatMap(f=>f.pics.map(p=>p.f))))"]))
+          missing = [f for f in core + pics if f != './' and not os.path.exists('_site/' + f)]
+          if missing:
+              raise SystemExit('Fehlende Dateien: ' + ', '.join(missing))
+          print(f'OK: {len(core)} App-Dateien, {len(pics)} Fotos')
+          PY
           # Neue Cache-Version pro Deployment, damit installierte Apps Updates bekommen
           sed -i "s/__VERSION__/${GITHUB_SHA::8}/" _site/sw.js
       - uses: actions/configure-pages@v5

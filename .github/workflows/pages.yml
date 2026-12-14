@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir _site
           # Alles übernehmen außer Entwickler-Dateien, damit neue Ordner (z. B. lib/) nicht vergessen werden
-          tar --exclude='./.git*' --exclude='./tools' --exclude='./README.md' --exclude='./_site' -cf - . | tar -xf - -C _site
+          tar --exclude='./.git*' --exclude='./tools' --exclude='./README.md' --exclude='./PLAN.md' --exclude='./_site' -cf - . | tar -xf - -C _site
           # Prüfen, ob alle Dateien da sind, die der Service Worker speichern will; sonst kommen Updates nie an
           python3 - <<'PY'
           import os, re, json, subprocess

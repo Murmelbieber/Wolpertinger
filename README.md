@@ -47,6 +47,7 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | `data.js` | Alle Tiere mit Klasse (`k`), Region (`r`), Texten und Fotonachweisen – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
 | `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Klassen, Familien) und `en.js` (englische Steckbriefe) |
 | `img/` | Fotos als WebP (500 px breit, ca. 40 % kleiner als JPEG) |
+| `PLAN.md` | Geplante Funktionen; der tägliche Lauf baut jeweils den obersten offenen Punkt |
 | `tools/fotos.py` | Fotos von Wikimedia Commons suchen, Lizenz prüfen, als WebP speichern und den Nachweis für `data.js` ausgeben; prüft auch `data.js` und `i18n/en.js` |
 | `lib/qrcode.js` | QR-Code-Erzeugung für den Freunde-Vergleich ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT-Lizenz) |
 | `sw.js` | Service Worker: speichert App und Fotos für die Offline-Nutzung |

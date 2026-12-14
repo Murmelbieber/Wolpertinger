@@ -1,6 +1,6 @@
 # 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden (der Vergleich kommt bald). Die Tiere sind nach **Säugetieren, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen je 10 Tiere aus Deutschland in jeder der vier Klassen und die Meeresbewohner der Makadi Bay im Roten Meer.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 10 Tiere aus den Alpen und die Meeresbewohner der Makadi Bay im Roten Meer – zusammen 184 Tiere. Jeden Tag kommen neue dazu.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 
@@ -32,6 +32,7 @@ Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Daten�
 - Suche und Filter nach Klasse (Säugetiere, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
 - Datum, an dem du ein Tier zuerst gesehen hast
+- 👥 **Mit Freunden vergleichen:** Dein QR-Code bzw. Link enthält deine gesehenen Tiere. Wer ihn scannt oder öffnet, sieht sofort „Beide“, „Nur ich“ und „Nur *Name*“ als Filter, und auf jeder Karte steht, ob der Freund das Tier schon gesehen hat. Freunde werden gespeichert und können jederzeit wieder verglichen werden. Ganz ohne Server oder Konto, deine eigenen Häkchen bleiben unverändert.
 - 📤 Teilen-Knopf oben neben den Flaggen: zeigt einen QR-Code mit dem App-Link zum Weitergeben
 - 🇩🇪 🇬🇧 Deutsch und Englisch, umschaltbar über die Flaggen ganz oben (Deutsch ist voreingestellt, die Wahl wird gemerkt)
 - Hell- und Dunkelmodus, funktioniert komplett offline
@@ -42,9 +43,10 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | Datei | Zweck |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Die App |
-| `data.js` | Alle Tiere mit Klasse (`k`), Region (`r`), Texten und Fotonachweisen – hier neue Arten ergänzen |
+| `data.js` | Alle Tiere mit Klasse (`k`), Region (`r`), Texten und Fotonachweisen – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
 | `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Klassen, Familien) und `en.js` (englische Steckbriefe) |
 | `img/` | Fotos (500 px breit) |
+| `lib/qrcode.js` | QR-Code-Erzeugung für den Freunde-Vergleich ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT-Lizenz) |
 | `sw.js` | Service Worker: speichert App und Fotos für die Offline-Nutzung |
 | `manifest.webmanifest`, `icons/` | Name, Symbol und Farben der installierten App |
 | `.github/workflows/pages.yml` | Veröffentlicht bei jedem Push auf `main` automatisch auf GitHub Pages |
@@ -55,7 +57,7 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 **Einmalig einrichten:** Unter *Settings → Pages → Build and deployment → Source* „**GitHub Actions**“ auswählen.
 
 ## 📷 Bildnachweis
-Alle Fotos stammen von [Wikimedia Commons](https://commons.wikimedia.org/) und stehen unter freien Lizenzen (CC BY, CC BY-SA oder gemeinfrei). Fotograf, Lizenz und Link zur Originaldatei stehen in der App unter jedem Bild und in `data.js`. Für die Tiere aus Deutschland folgen die Fotos noch. Schriften: siehe [fonts/LIZENZ.md](fonts/LIZENZ.md).
+Alle Fotos stammen von [Wikimedia Commons](https://commons.wikimedia.org/) und stehen unter freien Lizenzen (CC BY, CC BY-SA oder gemeinfrei). Fotograf, Lizenz und Link zur Originaldatei stehen in der App unter jedem Bild und in `data.js`. Schriften: siehe [fonts/LIZENZ.md](fonts/LIZENZ.md).
 
 ## 🐾 Bitte bei Tierbeobachtungen
 Wildtiere nie anfassen oder füttern, Abstand halten und Lebensräume schonen. Beim Schnorcheln nicht auf Korallen stehen.

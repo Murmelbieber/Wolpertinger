@@ -108,3 +108,29 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .qrdlg .pill.ghost{background:#e6f1f6;color:#063a52}
 .gal .nopic{display:flex;align-items:center;justify-content:center;font-size:96px;background:linear-gradient(180deg,#0b86b0,#063a52)}
 .gal .nopic figcaption{top:auto;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap}
+/* Mit Freunden vergleichen */
+.frdlg{max-height:92vh;overflow-y:auto;text-align:left}
+.frdlg h2{margin-top:0;text-align:center}
+.frtxt{margin:6px 0 12px;font-size:15px;color:#2c4a57}
+.frtxt.small{font-size:14px;margin:8px 0;text-align:center}
+.frname{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.frname input{font:16px Inter,sans-serif;padding:9px 12px;min-height:44px;border-radius:12px;border:1px solid #c9dde5;background:#f5fafc;color:#063a52}
+.myqr{margin:12px auto 0;width:min(100%,240px)}
+.myqr svg{display:block;width:100%;height:auto;border-radius:8px}
+.frh3{font:700 18px/1.2 Outfit,Inter,sans-serif;margin:18px 0 6px;padding-top:14px;border-top:1px solid #dbe9ee}
+.frlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.frlist li{display:flex;align-items:center;gap:8px;background:#eef6f9;border-radius:12px;padding:8px 8px 8px 12px}
+.frlist li>span{flex:1;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.frlist small{color:#4a6572;font-size:13px}
+.frlist .pill{min-height:38px;padding:0 12px}
+.frdel{border:0;background:none;color:#4a6572;min-width:38px;min-height:38px;border-radius:10px;font-size:16px}
+.frdel:hover{background:#dbe9ee}
+.frdlg>.qrbtns:last-child{margin-top:16px}
+.cmpbar{background:var(--chip);border-radius:14px;padding:6px 6px 6px 12px;gap:6px 8px}
+.cmpwho{font-weight:600;font-size:14px;flex:1 1 auto;overflow-wrap:anywhere}
+.cmpseg{display:flex;gap:4px;flex-wrap:wrap;order:3;flex:1 1 100%}
+.cmpseg button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 10px;min-height:36px;font-size:14px;white-space:nowrap}
+.cmpseg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.cmpx{border:0;background:none;min-width:36px;min-height:36px;border-radius:10px;font-size:16px}
+@media (min-width:700px){.cmpseg{order:0;flex:0 1 auto}}
+.fbadge{font-size:12px;font-weight:600;color:#fff;background:#7a4bd1;border-radius:99px;padding:1px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

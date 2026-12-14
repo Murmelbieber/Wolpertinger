@@ -1,6 +1,6 @@
 # 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 10 Tiere vom Mittelmeer und die Meeresbewohner und 28 Vögel der Makadi Bay am Roten Meer – zusammen 232 Tiere. Jeden Tag kommen neue dazu.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 10 Tiere vom Mittelmeer und die Meeresbewohner und 29 Vögel der Makadi Bay am Roten Meer – zusammen 233 Tiere. Jeden Tag kommen neue dazu.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 

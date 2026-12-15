@@ -6,6 +6,6 @@ Der tägliche Lauf baut pro Tag **eine** Funktion. Er nimmt dabei immer den **ob
 Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/project-thread-qt6wy1`): Name, Profilbild aus Hasenform, Fell, Geweih und Reißzähnen (`avatar.js`), Bild im Freunde-Vergleich. Neue Teile in `avatar.js` nur **am Ende** einer Liste anhängen. Erweiterungen (z. B. Flügel) als offene Punkte unten eintragen.
 
 ## Offene Punkte
-- [ ] Sicherung: Fortschritt als Datei exportieren und wieder importieren
+- [x] Sicherung: Fortschritt als Datei exportieren und wieder importieren (15.12.2026, PR #17)
 - [ ] „Wo gesehen?“: kurze Notiz (Ort) pro gesehenem Tier
 - [ ] Merkliste: Tiere, die ich auf der nächsten Reise sehen will

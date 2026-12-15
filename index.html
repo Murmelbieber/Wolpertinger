@@ -50,6 +50,19 @@
  <div id="meparts"></div>
  <div class="qrbtns"><button id="merand" class="pill ghost" data-t="me_rand"></button><button id="medone" class="pill" data-t="me_done"></button></div>
 </dialog>
+<dialog id="bkdlg" class="qrdlg frdlg bkdlg" aria-labelledby="bkh">
+ <h2 id="bkh" data-t="bk_title"></h2>
+ <p class="frtxt" data-t="bk_intro"></p>
+ <p class="bkinfo" id="bkinfo"></p>
+ <div class="bkacts">
+  <button id="bkexp" class="pill" data-t="bk_save"></button>
+  <button id="bkimp" class="pill ghost" data-t="bk_load"></button>
+  <input type="file" id="bkfile" accept="application/json,.json" hidden>
+ </div>
+ <p class="frtxt small" data-t="bk_merge"></p>
+ <p class="bkmsg" id="bkmsg" role="status" aria-live="polite" hidden></p>
+ <div class="qrbtns"><button id="bkclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <header class="band">
  <svg class="waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#fff"/></svg>
  <div class="wrap">
@@ -62,6 +75,7 @@
   <div class="save" id="save" data-t="save"></div>
   <div class="appbar">
    <button id="friends" class="pill" data-t="cmp_btn"></button>
+   <button id="backup" class="pill" data-t="bk_btn"></button>
    <button id="install" class="pill" data-t="install" hidden></button>
    <span id="offline" class="offline" hidden></span>
   </div>

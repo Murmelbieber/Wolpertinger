@@ -166,3 +166,11 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .frlist li>span.wpav{flex:none;display:block}
 .opts{position:relative}
 .cmpwho .wpav{width:28px;height:28px;border-radius:8px;vertical-align:middle;margin-right:6px}
+
+/* Sicherung */
+.bkinfo{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#eef6f9;font-size:14px;color:#2c4a57;text-align:center}
+.bkacts{display:flex;flex-direction:column;gap:8px}
+.bkacts .pill{min-height:46px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.bkmsg{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e7f8ef;color:#0b6b40;font-size:14px;font-weight:600;text-align:center}
+.bkmsg.err{background:#fff0ec;color:#a3301a}
+.bkdlg>.qrbtns:last-child{margin-top:16px}

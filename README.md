@@ -1,6 +1,6 @@
 # 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 10 Tiere vom Mittelmeer und die Meeresbewohner und 29 Vögel der Makadi Bay am Roten Meer – zusammen 233 Tiere. Jeden Tag kommen neue dazu.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 20 Tiere vom Mittelmeer, 10 Tiere der Ostafrika-Safari (Löwe, Elefant, Giraffe …) und die Meeresbewohner und 29 Vögel der Makadi Bay am Roten Meer – zusammen 253 Tiere. Jeden Tag kommen neue dazu.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 
@@ -25,16 +25,17 @@ Die App muss nicht aus einem App Store geladen werden. Sie wird direkt aus dem B
 Beim ersten Öffnen mit Internet lädt die App **alle Fotos** auf das Handy. Wenn oben „✓ Offline bereit“ steht, funktioniert sie auch ohne Netz. Am besten also schon im WLAN einmal öffnen.
 
 ### Wo werden meine Häkchen gespeichert?
-Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Datenübertragung. Jeder, der die App öffnet, hat seine eigene Liste. Wichtig: Auf dem iPhone sind Safari und die installierte App getrennt – hake am besten nur in der installierten App ab.
+Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Datenübertragung. Mit „💾 Sicherung“ kannst du alles als Datei speichern und auf einem anderen Gerät wieder laden. Jeder, der die App öffnet, hat seine eigene Liste. Wichtig: Auf dem iPhone sind Safari und die installierte App getrennt – hake am besten nur in der installierten App ab.
 
 ## ✨ Funktionen
 - Fotos der Arten, teils mit mehreren Bildern zum Wischen (Männchen, Weibchen, Jungtier)
 - Suche und Filter nach Klasse (Säugetiere, Vögel, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
-- 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
+- 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer, Ostafrika-Safari …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
 - Datum, an dem du ein Tier zuerst gesehen hast
 - 🦌🐇 **Du bist ein Wolpertinger:** Oben rechts dein Profil antippen, dir einen Namen geben und dein Profilbild zusammenbauen: 5 Hasenformen (Feldhase, Schneehase, Widder, Zwergkaninchen, Wuschel), 6 Fellfarben, 6 Geweihe (Rehbock, Hirsch, Elch, Steinbock, Einhorn oder keins) und 5 Arten Reißzähne (Hasenzähne, Fangzähne, Säbelzähne, Hauer oder keine), oder 🎲 Zufall. Gespeichert auf dem Gerät; im Freunde-Vergleich sehen Freunde deinen Wolpertinger.
 - 👥 **Mit Freunden vergleichen:** Dein QR-Code bzw. Link enthält deine gesehenen Tiere. Wer ihn scannt oder öffnet, sieht sofort „Beide“, „Nur ich“ und „Nur *Name*“ als Filter, und auf jeder Karte steht, ob der Freund das Tier schon gesehen hat. Freunde werden gespeichert und können jederzeit wieder verglichen werden. Ganz ohne Server oder Konto, deine eigenen Häkchen bleiben unverändert.
+- 💾 **Sicherung:** Über „Sicherung“ speicherst du deine gesehenen Tiere (mit Datum), deine Freunde und deinen Wolpertinger als kleine Datei, z. B. vor einem Handywechsel. Auf dem Handy geht das über „Teilen“ (Dateien, Mail, Cloud), sonst als Download. „Sicherung laden“ führt die Datei mit deinem jetzigen Stand zusammen: Es geht nichts verloren, bei doppelten Tieren zählt das frühere Datum. Die App zeigt an, wann du zuletzt gesichert hast.
 - 📤 Teilen-Knopf oben neben den Flaggen: zeigt einen QR-Code mit dem App-Link zum Weitergeben
 - 🇩🇪 🇬🇧 Deutsch und Englisch, umschaltbar über die Flaggen ganz oben (Deutsch ist voreingestellt, die Wahl wird gemerkt)
 - Hell- und Dunkelmodus, funktioniert komplett offline

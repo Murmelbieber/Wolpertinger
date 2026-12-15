@@ -14,7 +14,7 @@ try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let view='all', grp='Alle';
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -263,4 +263,56 @@ $('langbar').addEventListener('click',()=>setTimeout(()=>{showMe();if(medlg.open
 showMe();
 addEventListener('hashchange',importFromHash);
 importFromHash();
+// --- Sicherung: Fortschritt als Datei speichern und wieder laden ---
+// Die Datei enthält dieselben Daten wie der Browser-Speicher (gleiche Schlüssel bleiben gültig). Laden führt zusammen und löscht nie etwas.
+const BKEY='wolpertinger-backup', bkdlg=$('bkdlg');
+const known=()=>Object.keys(seen).filter(id=>D.some(f=>f.id===id)).length;
+function bkInfo(){
+ const last=localStorage.getItem(BKEY);
+ $('bkinfo').textContent=U('bk_info').replace('{n}',known()).replace('{f}',Object.keys(friends).length)+' · '+(last?U('bk_last').replace('{d}',fmt(last)):U('bk_never'));
+}
+function bkMsg(t,err){const m=$('bkmsg');m.textContent=t;m.classList.toggle('err',!!err);m.hidden=false}
+$('backup').addEventListener('click',()=>{$('bkmsg').hidden=true;bkInfo();bkdlg.showModal?bkdlg.showModal():bkdlg.setAttribute('open','')});
+$('bkclose').addEventListener('click',()=>bkdlg.close?bkdlg.close():bkdlg.removeAttribute('open'));
+bkdlg.addEventListener('click',e=>{if(e.target===bkdlg)bkdlg.close()});
+$('bkexp').addEventListener('click',async()=>{
+ const data={app:'wolpertinger',v:1,date:today(),seen,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
+ const name=U('bk_file')+'-'+today()+'.json';
+ const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+ const done=()=>{try{localStorage.setItem(BKEY,today())}catch(_){}bkInfo();bkMsg(U('bk_done'))};
+ // Auf dem Handy über „Teilen“ (Dateien, Mail, Cloud …), sonst als Download
+ try{const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],title:'Wolpertinger'});done();return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);done();
+});
+$('bkimp').addEventListener('click',()=>$('bkfile').click());
+const isDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+function bkImport(b){
+ if(!b||b.app!=='wolpertinger'||!b.seen||typeof b.seen!=='object')throw new Error('bad');
+ let n=0,fn=0;
+ for(const [id,d] of Object.entries(b.seen)){
+  if(!isDay(d)||!/^[a-z0-9-]{1,60}$/.test(id))continue;
+  if(!seen[id]){seen[id]=d;if(D.some(f=>f.id===id))n++}
+  else if(d<seen[id])seen[id]=d; // früheres Datum gewinnt
+ }
+ save();
+ if(b.friends&&typeof b.friends==='object')for(const [nm,fr] of Object.entries(b.friends)){
+  if(!fr||typeof fr.s!=='string')continue;const k=String(nm).slice(0,24);
+  const ok={s:fr.s.slice(0,400),t:isDay(fr.t)?fr.t:today(),a:String(fr.a||'').slice(0,8)};
+  if(!friends[k]){friends[k]=ok;fn++}else if(ok.t>(friends[k].t||''))friends[k]=ok;
+ }
+ saveFriends();
+ if(!myName()&&typeof b.name==='string'&&b.name.trim()){$('myname').value=b.name.trim().slice(0,24);try{localStorage.setItem(NKEY,myName())}catch(_){}}
+ if(!localStorage.getItem(AKEY)&&typeof b.avatar==='string'&&b.avatar)setAv(W.dec(b.avatar.slice(0,8)));
+ showMe();paint();bkInfo();
+ return {n,fn};
+}
+$('bkfile').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const r=bkImport(JSON.parse(await f.text()));bkMsg(U('bk_ok').replace('{n}',r.n).replace('{f}',r.fn))}
+ catch(_){bkMsg(U('bk_bad'),true)}
+});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(bkdlg.open)bkInfo()},0));
 }

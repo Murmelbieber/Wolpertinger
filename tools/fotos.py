@@ -37,9 +37,20 @@ def get(url, tries=6):
             raise
 
 
-def api(**p):
+def api(tries=6, **p):
     p.update(format='json', formatversion='2')
-    return json.loads(get(API + '?' + urllib.parse.urlencode(p)))
+    wait = 10
+    for i in range(tries):
+        d = json.loads(get(API + '?' + urllib.parse.urlencode(p)))
+        err = (d.get('error') or {}).get('code', '')
+        if 'too-busy' not in err and err != 'maxlag':
+            if err:
+                sys.exit(f'Commons-Fehler: {d["error"].get("info", err)}')
+            return d
+        # Die Suche ist manchmal überlastet und liefert dann nur einen Fehler statt Treffern
+        print(f'  … Commons-Suche ausgelastet, warte {wait}s', file=sys.stderr)
+        time.sleep(wait); wait = min(wait * 2, 120)
+    return None
 
 
 def plain(s):
@@ -50,6 +61,8 @@ def plain(s):
 def info(title):
     d = api(action='query', titles=title, prop='imageinfo|categories', clshow='', cllimit='50',
             iiprop='url|size|extmetadata', iiurlwidth=WIDTH)
+    if d is None:
+        sys.exit('Commons ist gerade überlastet, bitte später erneut versuchen.')
     pg = d['query']['pages'][0]
     if 'imageinfo' not in pg:
         sys.exit(f'Nicht gefunden: {title}')
@@ -65,8 +78,15 @@ def info(title):
 
 
 def suchen(q):
-    d = api(action='query', generator='search', gsrsearch=f'filetype:bitmap {q}', gsrnamespace=6, gsrlimit=20,
+    d = api(tries=3, action='query', generator='search', gsrsearch=f'filetype:bitmap {q}', gsrnamespace=6, gsrlimit=20,
             prop='imageinfo', iiprop='size|extmetadata')
+    if d is None:
+        # Volltextsuche überlastet: stattdessen die Commons-Kategorie der Art durchsehen (läuft ohne Suchserver)
+        print(f'  … Suche überlastet, nehme Bilder aus "Category:{q}"', file=sys.stderr)
+        d = api(action='query', generator='categorymembers', gcmtitle=f'Category:{q}', gcmtype='file', gcmlimit=40,
+                prop='imageinfo', iiprop='size|extmetadata')
+        if d is None:
+            sys.exit('Commons ist gerade überlastet, bitte später erneut versuchen.')
     rows = []
     for pg in d.get('query', {}).get('pages', []):
         ii = (pg.get('imageinfo') or [{}])[0]; m = ii.get('extmetadata', {})

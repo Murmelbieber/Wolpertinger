@@ -174,3 +174,9 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .bkmsg{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e7f8ef;color:#0b6b40;font-size:14px;font-weight:600;text-align:center}
 .bkmsg.err{background:#fff0ec;color:#a3301a}
 .bkdlg>.qrbtns:last-child{margin-top:16px}
+/* „Wo gesehen?“: Ortsnotiz unter dem Häkchen */
+.where{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;background:var(--card);cursor:text}
+.where[hidden]{display:none}
+.where:focus-within{border-color:var(--ok)}
+.where input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:10px 0;outline:none}
+.where input::placeholder{color:var(--mute)}

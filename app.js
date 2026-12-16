@@ -11,10 +11,15 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fmt=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 let seen={};
 try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+// „Wo gesehen?“: kurze Ortsnotiz je Tier, eigener Schlüssel (die Liste der gesehenen Tiere bleibt unverändert)
+const WKEY='wolpertinger-where';
+let where={};
+try{where=JSON.parse(localStorage.getItem(WKEY))||{}}catch(e){}
+const saveWhere=()=>{try{localStorage.setItem(WKEY,JSON.stringify(where))}catch(e){}};
 let view='all', grp='Alle';
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -65,7 +70,8 @@ function render(){
    ${t.warn?`<div class="warn"><b>${esc(U('warn'))}</b> ${esc(t.warn)}</div>`:''}
   </details>
   <button class="tick" id="tick-${esc(f.id)}" aria-pressed="false"><span>${esc(U('seen'))}<br><small></small></span><span class="box">${check}</span></button>
- </div></article>`}).join('');
+  <label class="where" hidden><span aria-hidden="true">📍</span><input type="text" class="wherein" maxlength="60" list="wherelist" autocomplete="off" enterkeyhint="done" placeholder="${esc(U('where_ph'))}" aria-label="${esc(U('where_l').replace('{t}',t.n))}"></label>
+ </div></article>`}).join('')+'<datalist id="wherelist"></datalist>';
  bindGal();paint();
 }
 function bindGal(){
@@ -88,7 +94,10 @@ function paint(){
   el.classList.toggle('on',on);
   const t=el.querySelector('.tick');t.setAttribute('aria-pressed',on);
   t.querySelector('small').textContent=on?U('on').replace('{d}',fmt(seen[f.id])):'';
+  const w=el.querySelector('.where');w.hidden=!on;
+  const wi=w.querySelector('input');if(document.activeElement!==wi)wi.value=where[f.id]||'';
  }
+ places();
  $('cnt').textContent=n;
  // Fortschritt je Region auf den Regions-Chips
  $('regions').querySelectorAll('button').forEach(b=>{const all=D.filter(f=>f.r===b.dataset.r),k=all.filter(f=>seen[f.id]).length;
@@ -106,12 +115,22 @@ function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
  for(const f of D){
   const on=!!seen[f.id], fr=!!(cmp&&cmp.set.has(f.id));
-  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note).toLowerCase().includes(q));
+  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='seen')===on)&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note+' '+(on&&where[f.id]||'')).toLowerCase().includes(q));
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
+// Vorschläge für das Ortsfeld: schon benutzte Orte, die häufigsten zuerst
+function places(){
+ const c={};for(const v of Object.values(where))if(v)c[v]=(c[v]||0)+1;
+ $('wherelist').innerHTML=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).slice(0,30).map(v=>`<option value="${esc(v)}">`).join('');
+}
+function setWhere(id,v){
+ v=String(v).replace(/\s+/g,' ').trim().slice(0,60);
+ if(v)where[id]=v;else delete where[id];
+ saveWhere();
+}
 function toggle(id){
  if(seen[id])delete seen[id];else seen[id]=today();
  save();paint();
@@ -122,6 +141,9 @@ $('grid').addEventListener('click',e=>{
  const v=e.target.closest('.vars button');
  if(v){const g=v.closest('.card').querySelector('.gal');g.scrollTo({left:g.clientWidth*(+v.dataset.i),behavior:'smooth'});}
 });
+$('grid').addEventListener('input',e=>{if(e.target.classList.contains('wherein'))setWhere(e.target.closest('.card').dataset.id,e.target.value)});
+$('grid').addEventListener('change',e=>{if(e.target.classList.contains('wherein')){e.target.value=where[e.target.closest('.card').dataset.id]||'';places();if($('q').value.trim())filter()}});
+$('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('wherein'))e.target.blur()});
 $('q').addEventListener('input',filter);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));filter()}));
 // Klasse wählen; nochmal tippen wählt sie wieder ab (zurück zu „Alle“)
@@ -133,7 +155,8 @@ function setRegion(r){reg=r;try{localStorage.setItem(RKEY,r)}catch(_){}$('r-all'
 $('regions').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setRegion(reg===b.dataset.r?'Alle':b.dataset.r)});
 $('r-all').addEventListener('click',()=>{setRegion('Alle');$('regions').scrollTo({left:0,behavior:'smooth'})});
 // Andere Tabs/Fenster derselben App synchron halten
-addEventListener('storage',e=>{if(e.key===KEY){try{seen=JSON.parse(e.newValue)||{}}catch(_){seen={}}paint()}});
+addEventListener('storage',e=>{if(e.key===KEY){try{seen=JSON.parse(e.newValue)||{}}catch(_){seen={}}paint()}
+ if(e.key===WKEY){try{where=JSON.parse(e.newValue)||{}}catch(_){where={}}paint()}});
 const lbh=()=>document.documentElement.style.setProperty('--lbh',$('langbar').offsetHeight+'px');
 addEventListener('resize',lbh);lbh();
 render();
@@ -276,7 +299,7 @@ $('backup').addEventListener('click',()=>{$('bkmsg').hidden=true;bkInfo();bkdlg.
 $('bkclose').addEventListener('click',()=>bkdlg.close?bkdlg.close():bkdlg.removeAttribute('open'));
 bkdlg.addEventListener('click',e=>{if(e.target===bkdlg)bkdlg.close()});
 $('bkexp').addEventListener('click',async()=>{
- const data={app:'wolpertinger',v:1,date:today(),seen,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
+ const data={app:'wolpertinger',v:1,date:today(),seen,where,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
  const name=U('bk_file')+'-'+today()+'.json';
  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BKEY,today())}catch(_){}bkInfo();bkMsg(U('bk_done'))};
@@ -298,6 +321,8 @@ function bkImport(b){
   else if(d<seen[id])seen[id]=d; // früheres Datum gewinnt
  }
  save();
+ // Orte: vorhandene Notizen bleiben, fehlende kommen aus der Sicherung dazu
+ if(b.where&&typeof b.where==='object'){for(const [id,v] of Object.entries(b.where))if(!where[id]&&typeof v==='string'&&v.trim()&&/^[a-z0-9-]{1,60}$/.test(id))where[id]=v.replace(/\s+/g,' ').trim().slice(0,60);saveWhere()}
  if(b.friends&&typeof b.friends==='object')for(const [nm,fr] of Object.entries(b.friends)){
   if(!fr||typeof fr.s!=='string')continue;const k=String(nm).slice(0,24);
   const ok={s:fr.s.slice(0,400),t:isDay(fr.t)?fr.t:today(),a:String(fr.a||'').slice(0,8)};

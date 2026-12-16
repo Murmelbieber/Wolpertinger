@@ -7,5 +7,5 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 
 ## Offene Punkte
 - [x] Sicherung: Fortschritt als Datei exportieren und wieder importieren (15.12.2026, PR #17)
-- [ ] „Wo gesehen?“: kurze Notiz (Ort) pro gesehenem Tier
+- [x] „Wo gesehen?“: kurze Notiz (Ort) pro gesehenem Tier (16.12.2026, PR #18)
 - [ ] Merkliste: Tiere, die ich auf der nächsten Reise sehen will

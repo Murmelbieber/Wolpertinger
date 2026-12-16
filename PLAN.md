@@ -8,4 +8,5 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 ## Offene Punkte
 - [x] Sicherung: Fortschritt als Datei exportieren und wieder importieren (15.12.2026, PR #17)
 - [x] „Wo gesehen?“: kurze Notiz (Ort) pro gesehenem Tier (16.12.2026, PR #18)
+- [ ] „Keine Spinnen“: Schalter in den Einstellungen; wenn an, werden Spinnen nirgends in der App angezeigt (Listen, Suche, Fotos, Fortschritt, Freunde-Vergleich). Neue Spinnen künftig im Datensatz markieren, damit sie auch ausgeblendet werden
 - [ ] Merkliste: Tiere, die ich auf der nächsten Reise sehen will

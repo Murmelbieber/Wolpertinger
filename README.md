@@ -1,6 +1,6 @@
 # 🦌🐇 Wolpertinger – Alle Tiere der Welt sammeln
 
-Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 20 Tiere vom Mittelmeer, 20 Tiere der Ostafrika-Safari (Löwe, Elefant, Leopard, Nashorn …), 10 Tiere aus Australien (Känguru, Koala, Schnabeltier …) und die Meeresbewohner und 29 Vögel der Makadi Bay am Roten Meer – zusammen 273 Tiere. Jeden Tag kommen neue dazu.
+Sammle alle Tiere der Welt! Wolpertinger ist eine Checkliste fürs Handy: Hake ab, welche Tiere du auf deinen Reisen gesehen hast, und vergleiche deine Sammlung mit Freunden. Die Tiere sind nach **Säugetieren, Vögeln, Fischen, Amphibien, Reptilien** und **Wirbellosen** sortiert. Den Anfang machen 50 Tiere aus Deutschland (je 10 Säugetiere, Fische, Amphibien, Reptilien und Wirbellose), 20 Tiere aus den Alpen, 20 Tiere vom Mittelmeer, 20 Tiere der Ostafrika-Safari (Löwe, Elefant, Leopard, Nashorn …), 20 Tiere aus Australien (Känguru, Koala, Quokka, Beutelteufel, Schnabeltier …), 10 Tiere aus Südamerika (Jaguar, Faultier, Wasserschwein, Anakonda …) und die Meeresbewohner und 29 Vögel der Makadi Bay am Roten Meer – zusammen 293 Tiere. Jeden Tag kommen neue dazu.
 
 ### 👉 App öffnen: **https://murmelbieber.github.io/Wolpertinger/**
 
@@ -30,13 +30,14 @@ Nur auf deinem Gerät (im Browser-Speicher). Es gibt kein Konto und keine Daten�
 ## ✨ Funktionen
 - Fotos der Arten, teils mit mehreren Bildern zum Wischen (Männchen, Weibchen, Jungtier)
 - Suche und Filter nach Klasse (Säugetiere, Vögel, Fische, Amphibien, Reptilien, Wirbellose) sowie „Offen“ / „Gesehen“
-- 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer, Ostafrika-Safari, Australien …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
+- 🗺️ **Regionen:** Unter den Klassen stehen die Reiseziele (Deutschland, Rotes Meer, Alpen, Mittelmeer, Ostafrika-Safari, Australien, Südamerika …) mit deinem Fortschritt, z. B. „Alpen 7/20“ und einem kleinen Balken. Antippen zeigt nur die Tiere dieser Region, auch kombiniert mit Klasse, Suche und „Offen“ – praktisch, um vor oder auf einer Reise zu sehen, was es dort noch zu entdecken gibt. Die gewählte Region wird gemerkt.
 - Steckbrief mit Größe, Lebensraum, Nahrung, Verhalten und Warnhinweisen (giftig, beißt …)
 - Datum, an dem du ein Tier zuerst gesehen hast
 - 📍 **Wo gesehen?** Unter jedem abgehakten Tier steht ein Feld für den Ort, z. B. „Serengeti, Kenia“ oder „Hurghada Schnorcheln“. Schon benutzte Orte werden beim Tippen vorgeschlagen. Die Suche findet auch deine Orte: „Serengeti“ eintippen zeigt alles, was du dort gesehen hast. Die Orte stecken auch in der Sicherung; deine gesehenen Tiere bleiben dabei unverändert gespeichert.
 - 🦌🐇 **Du bist ein Wolpertinger:** Oben rechts dein Profil antippen, dir einen Namen geben und dein Profilbild zusammenbauen: 5 Hasenformen (Feldhase, Schneehase, Widder, Zwergkaninchen, Wuschel), 6 Fellfarben, 6 Geweihe (Rehbock, Hirsch, Elch, Steinbock, Einhorn oder keins) und 5 Arten Reißzähne (Hasenzähne, Fangzähne, Säbelzähne, Hauer oder keine), oder 🎲 Zufall. Gespeichert auf dem Gerät; im Freunde-Vergleich sehen Freunde deinen Wolpertinger.
 - 👥 **Mit Freunden vergleichen:** Dein QR-Code bzw. Link enthält deine gesehenen Tiere. Wer ihn scannt oder öffnet, sieht sofort „Beide“, „Nur ich“ und „Nur *Name*“ als Filter, und auf jeder Karte steht, ob der Freund das Tier schon gesehen hat. Freunde werden gespeichert und können jederzeit wieder verglichen werden. Ganz ohne Server oder Konto, deine eigenen Häkchen bleiben unverändert.
 - 💾 **Sicherung:** Über „Sicherung“ speicherst du deine gesehenen Tiere (mit Datum und Ort), deine Freunde und deinen Wolpertinger als kleine Datei, z. B. vor einem Handywechsel. Auf dem Handy geht das über „Teilen“ (Dateien, Mail, Cloud), sonst als Download. „Sicherung laden“ führt die Datei mit deinem jetzigen Stand zusammen: Es geht nichts verloren, bei doppelten Tieren zählt das frühere Datum. Die App zeigt an, wann du zuletzt gesichert hast.
+- 🙈 **Keine Spinnen:** Unter „⚙️ Einstellungen“ gibt es einen Schalter, der alle Spinnen aus der App verschwinden lässt: aus den Listen, der Suche, den Fotos, dem Fortschritt (auch je Region) und dem Freunde-Vergleich. Die Wahl wird auf dem Gerät gemerkt. Häkchen, die du bei Spinnen schon gesetzt hast, bleiben gespeichert und sind nach dem Ausschalten wieder da.
 - 📤 Teilen-Knopf oben neben den Flaggen: zeigt einen QR-Code mit dem App-Link zum Weitergeben
 - 🇩🇪 🇬🇧 Deutsch und Englisch, umschaltbar über die Flaggen ganz oben (Deutsch ist voreingestellt, die Wahl wird gemerkt)
 - Hell- und Dunkelmodus, funktioniert komplett offline
@@ -47,7 +48,7 @@ Reine statische Web-App (HTML, CSS, JavaScript) ohne Build-Schritt, als **Progre
 | Datei | Zweck |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Die App |
-| `data.js` | Alle Tiere mit Klasse (`k`: saeuger, voegel, fische, amphibien, reptilien, wirbellose), Region (`r`), Texten und Fotonachweisen – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
+| `data.js` | Alle Tiere mit Klasse (`k`: saeuger, voegel, fische, amphibien, reptilien, wirbellose), Region (`r`), Texten und Fotonachweisen; Spinnen tragen `"sp": 1`, damit „Keine Spinnen“ sie ausblendet (`tools/fotos.py pruefen` meldet unmarkierte) – neue Arten immer **am Ende anhängen** (die Reihenfolge steckt in den Vergleichslinks) |
 | `i18n/` | Übersetzungen: `ui.js` (Oberfläche, Klassen, Familien) und `en.js` (englische Steckbriefe) |
 | `img/` | Fotos als WebP (500 px breit, ca. 40 % kleiner als JPEG) |
 | `PLAN.md` | Geplante Funktionen; der tägliche Lauf baut jeweils den obersten offenen Punkt |

@@ -180,3 +180,17 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .where:focus-within{border-color:var(--ok)}
 .where input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:10px 0;outline:none}
 .where input::placeholder{color:var(--mute)}
+/* Einstellungen: Schalter „Keine Spinnen“ */
+.tglrow{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#eef6f9;cursor:pointer;position:relative}
+.tgltxt{flex:1;display:flex;flex-direction:column;gap:4px}
+.tgltxt b{font-size:16px}
+.tgltxt small{font-size:13px;line-height:1.45;color:#2c4a57}
+.tglrow input{position:absolute;opacity:0;width:1px;height:1px}
+.tgl{flex:none;width:52px;height:32px;border-radius:99px;background:#b9cdd6;position:relative;transition:background .2s}
+.tgl::after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tglrow input:checked+.tgl{background:#0e8a52}
+.tglrow input:checked+.tgl::after{transform:translateX(20px)}
+.tglrow input:focus-visible+.tgl{outline:3px solid var(--accent);outline-offset:2px}
+.setdlg>.qrbtns:last-child{margin-top:16px}
+#settings.act::after{content:' ✓'}
+

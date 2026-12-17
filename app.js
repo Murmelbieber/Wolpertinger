@@ -2,7 +2,13 @@
 // Reihenfolge: nach Klasse (Säugetiere, Vögel, Fische, Amphibien, Reptilien, Wirbellose), darin nach Familie wie in data.js
 const KO=['saeuger','voegel','fische','amphibien','reptilien','wirbellose'];
 const GO=[...new Set(self.TIERE.map(f=>f.g))];
-const D=self.TIERE.map((f,i)=>({f,i})).sort((x,y)=>KO.indexOf(x.f.k)-KO.indexOf(y.f.k)||GO.indexOf(x.f.g)-GO.indexOf(y.f.g)||x.i-y.i).map(x=>x.f);
+const ALL=self.TIERE.map((f,i)=>({f,i})).sort((x,y)=>KO.indexOf(x.f.k)-KO.indexOf(y.f.k)||GO.indexOf(x.f.g)-GO.indexOf(y.f.g)||x.i-y.i).map(x=>x.f);
+// „Keine Spinnen“: Spinnen (sp:1 in data.js) werden aus D, der Liste aller angezeigten Tiere, herausgenommen.
+// Gespeicherte Häkchen bleiben unberührt; ausgeblendete Tiere zählen nur nirgends mit.
+const SKEY='wolpertinger-nospiders';
+let nosp=localStorage.getItem(SKEY)==='1', D=ALL, DS=new Set();
+function setD(){D=nosp?ALL.filter(f=>!f.sp):ALL;DS=new Set(D.map(f=>f.id))}
+setD();
 const EMO={saeuger:'🦊',voegel:'🐦',fische:'🐟',amphibien:'🐸',reptilien:'🦎',wirbellose:'🐙'};
 const KEY='wolpertinger-seen-v1';
 const $=id=>document.getElementById(id);
@@ -19,7 +25,7 @@ const saveWhere=()=>{try{localStorage.setItem(WKEY,JSON.stringify(where))}catch(
 let view='all', grp='Alle';
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -36,7 +42,7 @@ const RN=r=>(U('regions')||{})[r]||r;
 // Übersetzte Felder einer Art: [Name, Kurztext, Größe, Lebensraum, Nahrung, Verhalten, Warnung]
 const TR=f=>{const t=lang!=='de'&&self.FT&&self.FT[lang]&&self.FT[lang][f.id];const p=f.p;
  return t?{n:t[0],note:t[1],size:t[2],hab:t[3],food:t[4],beh:t[5],warn:t[6]}:{n:f.de,note:f.note,size:p.size,hab:p.hab,food:p.food,beh:p.beh,warn:p.warn}};
-const groups=KO.filter(k=>D.some(f=>f.k===k));
+const groups=KO.filter(k=>ALL.some(f=>f.k===k));
 const gEl=$('groups');
 const check='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const credit=p=>`${esc(U('photo'))}: <a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.a)}</a>, ${esc(p.c)}`;
@@ -76,7 +82,7 @@ function render(){
 }
 function bindGal(){
  document.querySelectorAll('.gal').forEach(g=>g.addEventListener('scroll',()=>{
-  const card=g.closest('.card'),f=D.find(x=>x.id===card.dataset.id),i=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));
+  const card=g.closest('.card'),f=ALL.find(x=>x.id===card.dataset.id),i=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));
   card.querySelectorAll('.vars button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
   if(f.pics[i])card.querySelector('.cred').innerHTML=credit(f.pics[i]);
  },{passive:true}));
@@ -156,7 +162,8 @@ $('regions').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('r-all').addEventListener('click',()=>{setRegion('Alle');$('regions').scrollTo({left:0,behavior:'smooth'})});
 // Andere Tabs/Fenster derselben App synchron halten
 addEventListener('storage',e=>{if(e.key===KEY){try{seen=JSON.parse(e.newValue)||{}}catch(_){seen={}}paint()}
- if(e.key===WKEY){try{where=JSON.parse(e.newValue)||{}}catch(_){where={}}paint()}});
+ if(e.key===WKEY){try{where=JSON.parse(e.newValue)||{}}catch(_){where={}}paint()}
+ if(e.key===SKEY){nosp=e.newValue==='1';setD();render();if(typeof setInfo==='function')setInfo()}});
 const lbh=()=>document.documentElement.style.setProperty('--lbh',$('langbar').offsetHeight+'px');
 addEventListener('resize',lbh);lbh();
 render();
@@ -221,12 +228,12 @@ function drawQR(){
  const url=myLink();
  try{const q=qrcode(0,'M');q.addData(url);q.make();$('myqr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){$('myqr').textContent=url}
  $('myqr').setAttribute('aria-label','QR-Code: '+url);
- $('mysum').textContent=U('cmp_mine').replace('{n}',Object.keys(seen).filter(id=>D.some(f=>f.id===id)).length);
+ $('mysum').textContent=U('cmp_mine').replace('{n}',Object.keys(seen).filter(id=>DS.has(id)).length);
 }
 function listFriends(){
  const names=Object.keys(friends).sort((a,b)=>a.localeCompare(b));
  $('frnone').hidden=names.length>0;
- $('frlist').innerHTML=names.map(nm=>`<li><span class="wpav">${self.WOLP.svg(self.WOLP.dec(friends[nm].a))}</span><span><b>${esc(nm)}</b><small>${esc(U('cmp_count').replace('{n}',decSeen(friends[nm].s).size))} · ${esc(fmt(friends[nm].t))}</small></span>
+ $('frlist').innerHTML=names.map(nm=>`<li><span class="wpav">${self.WOLP.svg(self.WOLP.dec(friends[nm].a))}</span><span><b>${esc(nm)}</b><small>${esc(U('cmp_count').replace('{n}',[...decSeen(friends[nm].s)].filter(id=>DS.has(id)).length))} · ${esc(fmt(friends[nm].t))}</small></span>
   <button class="pill" data-go="${esc(nm)}">${esc(U('cmp_go'))}</button><button class="frdel" data-del="${esc(nm)}" title="${esc(U('cmp_del').replace('{f}',nm))}" aria-label="${esc(U('cmp_del').replace('{f}',nm))}">✕</button></li>`).join('');
 }
 function openFriends(){
@@ -289,7 +296,7 @@ importFromHash();
 // --- Sicherung: Fortschritt als Datei speichern und wieder laden ---
 // Die Datei enthält dieselben Daten wie der Browser-Speicher (gleiche Schlüssel bleiben gültig). Laden führt zusammen und löscht nie etwas.
 const BKEY='wolpertinger-backup', bkdlg=$('bkdlg');
-const known=()=>Object.keys(seen).filter(id=>D.some(f=>f.id===id)).length;
+const known=()=>Object.keys(seen).filter(id=>DS.has(id)).length;
 function bkInfo(){
  const last=localStorage.getItem(BKEY);
  $('bkinfo').textContent=U('bk_info').replace('{n}',known()).replace('{f}',Object.keys(friends).length)+' · '+(last?U('bk_last').replace('{d}',fmt(last)):U('bk_never'));
@@ -317,7 +324,7 @@ function bkImport(b){
  let n=0,fn=0;
  for(const [id,d] of Object.entries(b.seen)){
   if(!isDay(d)||!/^[a-z0-9-]{1,60}$/.test(id))continue;
-  if(!seen[id]){seen[id]=d;if(D.some(f=>f.id===id))n++}
+  if(!seen[id]){seen[id]=d;if(DS.has(id))n++}
   else if(d<seen[id])seen[id]=d; // früheres Datum gewinnt
  }
  save();
@@ -340,4 +347,22 @@ $('bkfile').addEventListener('change',async e=>{
  catch(_){bkMsg(U('bk_bad'),true)}
 });
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(bkdlg.open)bkInfo()},0));
+// --- Einstellungen: „Keine Spinnen“ ---
+const setdlg=$('setdlg'), nspIn=$('nosp');
+function setInfo(){
+ nspIn.checked=nosp;
+ const n=ALL.filter(f=>f.sp).length,m=$('setmsg');
+ m.hidden=!nosp;m.textContent=U('nosp_on').replace('{n}',n);
+ $('settings').classList.toggle('act',nosp);
+}
+$('settings').addEventListener('click',()=>{setInfo();setdlg.showModal?setdlg.showModal():setdlg.setAttribute('open','')});
+$('setclose').addEventListener('click',()=>setdlg.close?setdlg.close():setdlg.removeAttribute('open'));
+setdlg.addEventListener('click',e=>{if(e.target===setdlg)setdlg.close()});
+nspIn.addEventListener('change',()=>{
+ nosp=nspIn.checked;try{nosp?localStorage.setItem(SKEY,'1'):localStorage.removeItem(SKEY)}catch(_){}
+ setD();render();setInfo();
+ if(fdlg.open){drawQR();listFriends()}
+});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(setdlg.open)setInfo()},0));
+setInfo();
 }

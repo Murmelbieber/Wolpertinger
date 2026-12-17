@@ -156,6 +156,8 @@ def pruefen():
     for x in t:
         if x['k'] not in ('saeuger', 'voegel', 'fische', 'amphibien', 'reptilien', 'wirbellose'):
             err.append(f'{x["id"]}: unbekannte Klasse {x["k"]}')
+        if re.search(r'spinne', x['g'] + ' ' + x['de'], re.I) and x['g'] != 'Meeressäuger' and not x.get('sp'):
+            err.append(f'{x["id"]}: Spinne ohne "sp": 1 (sonst zeigt „Keine Spinnen“ sie trotzdem)')
         if x['id'] not in en or len(en[x['id']]) != 7:
             err.append(f'{x["id"]}: englischer Text fehlt oder unvollständig')
         for p in x['pics']:

@@ -63,6 +63,12 @@
  <p class="bkmsg" id="bkmsg" role="status" aria-live="polite" hidden></p>
  <div class="qrbtns"><button id="bkclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
+ <h2 id="seth" data-t="set_title"></h2>
+ <label class="tglrow"><span class="tgltxt"><b data-t="nosp"></b><small data-t="nosp_d"></small></span><input type="checkbox" id="nosp" role="switch"><i class="tgl" aria-hidden="true"></i></label>
+ <p class="bkmsg" id="setmsg" role="status" aria-live="polite" hidden></p>
+ <div class="qrbtns"><button id="setclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <header class="band">
  <svg class="waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#fff"/></svg>
  <div class="wrap">
@@ -76,6 +82,7 @@
   <div class="appbar">
    <button id="friends" class="pill" data-t="cmp_btn"></button>
    <button id="backup" class="pill" data-t="bk_btn"></button>
+   <button id="settings" class="pill" data-t="set_btn"></button>
    <button id="install" class="pill" data-t="install" hidden></button>
    <span id="offline" class="offline" hidden></span>
   </div>

@@ -194,3 +194,15 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .setdlg>.qrbtns:last-child{margin-top:16px}
 #settings.act::after{content:' ✓'}
 
+/* Merkliste: Stern oben rechts auf dem Foto, Zahl am Knopf, Stand über der Liste */
+.card{position:relative}
+.wish{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(6,32,44,.62);display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+.wish svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;transition:transform .15s}
+.wish[aria-pressed=true]{background:rgba(255,255,255,.92)}
+.wish[aria-pressed=true] svg{fill:#f5b301;stroke:#c98a00}
+.wish:active svg{transform:scale(.85)}
+.seg button{padding:0 12px}
+#f-wish{white-space:nowrap}
+.wishn{display:inline-block;margin-left:5px;font-size:12px;min-width:18px;border-radius:99px;background:#f5b301;color:#2b1d00;padding:0 5px;line-height:18px}
+.wishn:empty{display:none}
+.wishinfo{margin:0 0 12px;font-weight:600;color:var(--ink)}

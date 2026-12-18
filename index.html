@@ -97,6 +97,7 @@
     <button id="f-all" aria-pressed="true" data-f="all" data-t="all"></button>
     <button id="f-open" aria-pressed="false" data-f="open" data-t="open"></button>
     <button id="f-seen" aria-pressed="false" data-f="seen" data-t="seen"></button>
+    <button id="f-wish" aria-pressed="false" data-f="wish" data-ta="wish_l"><span aria-hidden="true">⭐</span> <span data-t="wish"></span><b id="wishn" class="wishn"></b></button>
    </div>
   </div>
   <div class="row cmpbar" id="cmpbar" hidden>
@@ -112,7 +113,7 @@
   <div class="row famrow regrow" role="group" aria-label="Region"><button class="chip" id="r-all" aria-pressed="true" data-t="allreg"></button><div class="chips" id="regions"></div></div>
  </div>
 </div>
-<main class="band"><div class="wrap"><div class="grid" id="grid"></div><p class="empty" id="empty" data-t="empty"></p></div></main>
+<main class="band"><div class="wrap"><p class="wishinfo" id="wishinfo" role="status" hidden></p><div class="grid" id="grid"></div><p class="empty" id="empty" data-t="empty"></p></div></main>
 <footer class="band"><div class="wrap">
  <p data-t="f1"></p>
  <p data-t="f2"></p>

@@ -10,3 +10,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] „Wo gesehen?“: kurze Notiz (Ort) pro gesehenem Tier (16.12.2026, PR #18)
 - [x] „Keine Spinnen“: Schalter in den Einstellungen; wenn an, werden Spinnen nirgends in der App angezeigt (Listen, Suche, Fotos, Fortschritt, Freunde-Vergleich). Neue Spinnen künftig im Datensatz markieren (`"sp": 1`), damit sie auch ausgeblendet werden (17.12.2026, PR #20)
 - [x] Merkliste: Tiere, die ich auf der nächsten Reise sehen will (18.12.2026, PR #21)
+- [x] Reisetagebuch: gesehene Tiere nach Tagen geordnet, mit Ort und Foto (eigene Idee, 19.12.2026, PR #22)

@@ -31,7 +31,7 @@ const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8
 let view='all', grp='Alle';
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -390,4 +390,36 @@ nspIn.addEventListener('change',()=>{
 });
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(setdlg.open)setInfo()},0));
 setInfo();
+// --- Reisetagebuch: alle gesehenen Tiere nach Tag geordnet (neueste zuerst), mit Ort und Foto ---
+// Liest nur die vorhandenen Daten (Datum aus „gesehen“, Ort aus „Wo gesehen?“), speichert nichts Neues.
+const jndlg=$('jndlg');
+const PN=(k,n)=>U(k+(n===1?'1':'n')).replace('{n}',n);
+const longDay=d=>{const [y,m,t]=d.split('-').map(Number);try{return new Date(y,m-1,t).toLocaleDateString(U('jn_loc'),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(_){return fmt(d)}};
+function drawJournal(){
+ const list=D.filter(f=>seen[f.id]),days={};
+ for(const f of list)(days[seen[f.id]]=days[seen[f.id]]||[]).push(f);
+ const keys=Object.keys(days).sort().reverse();
+ const pl=new Set(list.map(f=>where[f.id]).filter(Boolean));
+ $('jnsum').hidden=!list.length;$('jnnone').hidden=!!list.length;
+ $('jnsum').textContent=PN('jn_a',list.length)+' '+PN('jn_d',keys.length)+(pl.size?' · 📍 '+PN('jn_o',pl.size):'');
+ $('jnlist').innerHTML=keys.map(d=>{
+  const fs=days[d].sort((a,b)=>(where[a.id]||'').localeCompare(where[b.id]||'')||TR(a).n.localeCompare(TR(b).n));
+  const dp=[...new Set(fs.map(f=>where[f.id]).filter(Boolean))];
+  return `<section><h3 class="jnday">${esc(longDay(d))}<small>${esc(PN('jn_a',fs.length))}${dp.length?' · 📍 '+esc(dp.join(', ')):''}</small></h3><ul>`+fs.map(f=>{const t=TR(f),p=f.pics[0];
+   return `<li><button data-id="${esc(f.id)}" aria-label="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" loading="lazy" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><b>${esc(t.n)}</b><small>${where[f.id]?'📍 '+esc(where[f.id])+' · ':''}${esc(RN(f.r))}</small></span></button></li>`}).join('')+'</ul></section>'}).join('');
+}
+function jump(id){
+ const el=$('fish-'+id);if(!el)return;
+ // Ist das Tier gerade ausgefiltert, alle Filter zurücksetzen, damit es sichtbar wird
+ if(el.hidden){$('q').value='';view='all';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));cview='';setGroup('Alle');setRegion('Alle');paint()}
+ jndlg.close?jndlg.close():jndlg.removeAttribute('open');
+ const top=el.getBoundingClientRect().top+scrollY-document.querySelector('.tools').offsetHeight-$('langbar').offsetHeight-12;
+ scrollTo({top,behavior:'smooth'});
+ el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
+}
+$('journal').addEventListener('click',()=>{drawJournal();jndlg.showModal?jndlg.showModal():jndlg.setAttribute('open','');$('jnlist').scrollTop=0});
+$('jnclose').addEventListener('click',()=>jndlg.close?jndlg.close():jndlg.removeAttribute('open'));
+jndlg.addEventListener('click',e=>{if(e.target===jndlg){jndlg.close();return}const b=e.target.closest('[data-id]');if(b)jump(b.dataset.id)});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(jndlg.open)drawJournal()},0));
+addEventListener('storage',()=>{if(jndlg.open)drawJournal()});
 }

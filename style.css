@@ -206,3 +206,21 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .wishn{display:inline-block;margin-left:5px;font-size:12px;min-width:18px;border-radius:99px;background:#f5b301;color:#2b1d00;padding:0 5px;line-height:18px}
 .wishn:empty{display:none}
 .wishinfo{margin:0 0 12px;font-weight:600;color:var(--ink)}
+/* Reisetagebuch: gesehene Tiere nach Tagen */
+.jndlg{width:min(94vw,440px)}
+.jnlist section+section{margin-top:14px}
+.jnday{font:700 16px/1.25 Outfit,Inter,sans-serif;margin:0 0 8px;padding-top:12px;border-top:1px solid #dbe9ee;display:flex;flex-direction:column;gap:2px}
+.jnlist section:first-child .jnday{border-top:0;padding-top:0}
+.jnday small{font:500 13px/1.35 Inter,sans-serif;color:#4a6572;overflow-wrap:anywhere}
+.jnlist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jnlist li button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#eef6f9;color:#063a52;border-radius:12px;padding:6px 12px 6px 6px;text-align:left;min-height:56px}
+.jnlist li button:hover{background:#e0f2f8}
+.jnlist li button:focus-visible{outline:3px solid #0b86b0;outline-offset:1px}
+.jnlist img,.jnemo{flex:none;width:48px;height:48px;border-radius:9px;object-fit:cover;background:#cfe4ec}
+.jnemo{display:grid;place-items:center;font-size:26px}
+.jnlist li button>span:last-child{flex:1;display:flex;flex-direction:column;overflow-wrap:anywhere;line-height:1.3}
+.jnlist li small{font-size:13px;color:#4a6572}
+.jndlg>.qrbtns:last-child{margin-top:16px}
+@keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 4px transparent}}
+.card.flash{animation:flash 1.6s ease-out}
+@media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--accent)}}

@@ -224,3 +224,27 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 @keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 4px transparent}}
 .card.flash{animation:flash 1.6s ease-out}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--accent)}}
+/* Abzeichen */
+.bdn{display:inline-block;margin-left:6px;font-size:12px;min-width:18px;border-radius:99px;background:#f5b301;color:#2b1d00;padding:0 5px;line-height:18px;text-align:center}
+.bdn:empty{display:none}
+.bddlg{width:min(94vw,440px)}
+.bdlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bdlist li{display:flex;align-items:center;gap:12px;background:#f1f5f7;border-radius:12px;padding:8px 12px 8px 8px;color:#4a6572}
+.bdlist li.ok{background:linear-gradient(135deg,#fff6d6,#ffe9a8);color:#3d2c00}
+.bdic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#dfe8ec;filter:grayscale(1);opacity:.55}
+.bdlist li.ok .bdic{background:#fff;filter:none;opacity:1;box-shadow:0 0 0 3px #f5b301}
+.bdtx{flex:1;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;line-height:1.3;overflow-wrap:anywhere}
+.bdtx b{grid-column:1/-1;color:#063a52;font-size:15px}
+.bdlist li.ok .bdtx b{color:#2b1d00}
+.bdtx small{grid-column:1/-1;font-size:13px}
+.bdtx em{font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
+.bdlist li.ok .bdtx em{grid-column:1/-1;color:#8a5a00}
+.bdbar{display:block;height:6px;border-radius:99px;background:#d6e2e7;overflow:hidden;margin-top:4px}
+.bdbar i{display:block;height:100%;background:#0b86b0;border-radius:99px}
+.bddlg>.qrbtns:last-child{margin-top:16px}
+.bdtoast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:10px;max-width:min(92vw,420px);border:0;border-radius:99px;padding:8px 18px 8px 8px;background:var(--card);color:var(--ink);font:600 15px/1.3 Inter,sans-serif;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 2px #f5b301;animation:bdin .35s ease-out}
+.bdtoast[hidden]{display:none}
+.bdti{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#fff6d6}
+@keyframes bdin{from{transform:translateY(30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bdtoast{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -29,9 +29,11 @@ try{wish=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){}
 const saveWish=()=>{try{localStorage.setItem(MKEY,JSON.stringify(wish))}catch(e){}};
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
 let view='all', grp='Alle';
+// Abzeichen: bdOn erst, wenn der Abzeichen-Teil unten geladen ist; bdToast = beim nächsten paint neue Abzeichen melden
+let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -129,6 +131,7 @@ function paint(){
   document.querySelectorAll('#cmpseg button').forEach(b=>{b.textContent=U('cmp_'+b.dataset.c).replace('{f}',cmp.name).replace('{n}',c[b.dataset.c]);b.setAttribute('aria-pressed',b.dataset.c===cview)});
  }
  filter();
+ if(bdOn)bdUpdate();
 }
 function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
@@ -159,7 +162,7 @@ function toggleWish(id){
 }
 function toggle(id){
  if(seen[id])delete seen[id];else seen[id]=today();
- save();paint();
+ save();bdToast=true;paint();bdToast=false;
 }
 $('grid').addEventListener('click',e=>{
  const t=e.target.closest('.tick');
@@ -170,7 +173,7 @@ $('grid').addEventListener('click',e=>{
  if(v){const g=v.closest('.card').querySelector('.gal');g.scrollTo({left:g.clientWidth*(+v.dataset.i),behavior:'smooth'});}
 });
 $('grid').addEventListener('input',e=>{if(e.target.classList.contains('wherein'))setWhere(e.target.closest('.card').dataset.id,e.target.value)});
-$('grid').addEventListener('change',e=>{if(e.target.classList.contains('wherein')){e.target.value=where[e.target.closest('.card').dataset.id]||'';places();if($('q').value.trim())filter()}});
+$('grid').addEventListener('change',e=>{if(e.target.classList.contains('wherein')){e.target.value=where[e.target.closest('.card').dataset.id]||'';places();if($('q').value.trim())filter();if(bdOn){bdToast=true;bdUpdate();bdToast=false}}});
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('wherein'))e.target.blur()});
 $('q').addEventListener('input',filter);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));filter()}));
@@ -422,4 +425,50 @@ $('jnclose').addEventListener('click',()=>jndlg.close?jndlg.close():jndlg.remove
 jndlg.addEventListener('click',e=>{if(e.target===jndlg){jndlg.close();return}const b=e.target.closest('[data-id]');if(b)jump(b.dataset.id)});
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(jndlg.open)drawJournal()},0));
 addEventListener('storage',()=>{if(jndlg.open)drawJournal()});
+// --- Abzeichen: werden nur aus den vorhandenen Daten berechnet (gesehen + Datum, Ort), es wird nichts Neues gespeichert ---
+// Ausgeblendete Spinnen zählen nicht mit (D statt ALL). Neue Abzeichen hier einfach in badges() ergänzen.
+const bddlg=$('bddlg'), BIG5=['loewe','leopard','afrikanischerelefant','breitmaulnashorn','kaffernbueffel'];
+const STEPS=[[1,'🥚'],[10,'🐣'],[25,'🦊'],[50,'🦌'],[100,'🦁'],[250,'🐉'],[500,'🌍'],[1000,'🚀']];
+let earned=null, bdT;
+function badges(){
+ const list=D.filter(f=>seen[f.id]),n=list.length,B=[];
+ const add=(id,ic,name,desc,k,need)=>B.push({id,ic,name,desc,k:Math.min(k,need),need,ok:k>=need});
+ for(const [s,ic] of STEPS)if(s<D.length)add('n'+s,ic,s===1?U('bd_1'):U('bd_n').replace('{n}',s),s===1?U('bd_1_d'):U('bd_n_d').replace('{n}',s),n,s);
+ add('cls','🌈',U('bd_cls'),U('bd_cls_d'),new Set(list.map(f=>f.k)).size,new Set(D.map(f=>f.k)).size);
+ add('world','🧭',U('bd_world'),U('bd_world_d'),new Set(list.map(f=>f.r)).size,5);
+ add('days','📅',U('bd_days'),U('bd_days_d'),new Set(list.map(f=>seen[f.id])).size,7);
+ add('where','📍',U('bd_where'),U('bd_where_d'),new Set(list.map(f=>where[f.id]).filter(Boolean)).size,5);
+ add('brave','⚠️',U('bd_brave'),U('bd_brave_d'),list.filter(f=>f.p.warn).length,5);
+ if(BIG5.every(id=>DS.has(id)))add('big5','🦏',U('bd_big5'),U('bd_big5_d'),BIG5.filter(id=>seen[id]).length,5);
+ for(const r of RO){const all=D.filter(f=>f.r===r);if(all.length)add('r-'+r,REMO[r]||'📍',U('bd_reg').replace('{r}',RN(r)),U('bd_reg_d').replace('{r}',RN(r)),all.filter(f=>seen[f.id]).length,all.length)}
+ add('all','👑',U('bd_all'),U('bd_all_d'),n,D.length);
+ return B;
+}
+// Zahl auf dem Knopf aktualisieren; nach einem Häkchen neu erreichte Abzeichen kurz unten einblenden
+function bdUpdate(){
+ const B=badges(),ok=B.filter(b=>b.ok),was=earned;
+ earned=new Set(ok.map(b=>b.id));
+ $('bdn').textContent=ok.length||'';
+ const l=U('bd_btn_l').replace('{k}',ok.length).replace('{n}',B.length);$('badges').title=l;$('badges').setAttribute('aria-label',l);
+ if(bdToast&&was){const nw=ok.filter(b=>!was.has(b.id));if(nw.length)bdShow(nw[nw.length-1])}
+ if(bddlg.open)drawBadges();
+}
+function bdShow(b){
+ const t=$('bdtoast'),txt=U('bd_new').replace('{b}',b.name);
+ t.querySelector('.bdti').textContent=b.ic;t.querySelector('.bdtt').textContent=txt;t.title=U('bd_open');
+ t.hidden=true;void t.offsetWidth;t.hidden=false;$('bdlive').textContent=txt;
+ clearTimeout(bdT);bdT=setTimeout(()=>{t.hidden=true},4500);
+}
+function drawBadges(){
+ const B=badges(),ok=B.filter(b=>b.ok);
+ $('bdsum').textContent=U('bd_sum').replace('{k}',ok.length).replace('{n}',B.length);
+ $('bdlist').innerHTML=[...ok,...B.filter(b=>!b.ok)].map(b=>`<li class="${b.ok?'ok':''}"><span class="bdic" aria-hidden="true">${b.ic}</span><span class="bdtx"><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>${b.ok?`<em>✓ ${esc(U('bd_got'))}</em>`:`<i class="bdbar" aria-hidden="true"><i style="width:${(b.k/b.need*100).toFixed(1)}%"></i></i><em>${b.k}/${b.need}</em>`}</span></li>`).join('');
+}
+const openBadges=()=>{$('bdtoast').hidden=true;drawBadges();bddlg.showModal?bddlg.showModal():bddlg.setAttribute('open','');bddlg.scrollTop=0};
+$('badges').addEventListener('click',openBadges);
+$('bdtoast').addEventListener('click',openBadges);
+$('bdclose').addEventListener('click',()=>bddlg.close?bddlg.close():bddlg.removeAttribute('open'));
+bddlg.addEventListener('click',e=>{if(e.target===bddlg)bddlg.close()});
+$('langbar').addEventListener('click',()=>setTimeout(bdUpdate,0));
+bdOn=true;bdUpdate();
 }

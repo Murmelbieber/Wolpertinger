@@ -70,6 +70,15 @@
  <p class="frtxt small" id="jnnone" data-t="jn_empty"></p>
  <div class="qrbtns"><button id="jnclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="bddlg" class="qrdlg frdlg bddlg" aria-labelledby="bdh">
+ <h2 id="bdh" data-t="bd_title"></h2>
+ <p class="bkinfo" id="bdsum"></p>
+ <ul id="bdlist" class="bdlist"></ul>
+ <p class="frtxt small" data-t="bd_hint"></p>
+ <div class="qrbtns"><button id="bdclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
+<button id="bdtoast" class="bdtoast" hidden><span class="bdti" aria-hidden="true"></span><span class="bdtt"></span></button>
+<div id="bdlive" class="sr" role="status" aria-live="polite"></div>
 <dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
  <h2 id="seth" data-t="set_title"></h2>
  <label class="tglrow"><span class="tgltxt"><b data-t="nosp"></b><small data-t="nosp_d"></small></span><input type="checkbox" id="nosp" role="switch"><i class="tgl" aria-hidden="true"></i></label>
@@ -89,6 +98,7 @@
   <div class="appbar">
    <button id="friends" class="pill" data-t="cmp_btn"></button>
    <button id="journal" class="pill" data-t="jn_btn"></button>
+   <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>
    <button id="backup" class="pill" data-t="bk_btn"></button>
    <button id="settings" class="pill" data-t="set_btn"></button>
    <button id="install" class="pill" data-t="install" hidden></button>

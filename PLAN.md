@@ -12,3 +12,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] Merkliste: Tiere, die ich auf der nächsten Reise sehen will (18.12.2026, PR #21)
 - [x] Reisetagebuch: gesehene Tiere nach Tagen geordnet, mit Ort und Foto (eigene Idee, 19.12.2026, PR #22)
 - [x] Abzeichen: Sammelstufen, Regionen komplett, Big Five und mehr, mit Hinweis bei neuem Abzeichen (eigene Idee, 20.12.2026, PR #23)
+- [x] Tier-Quiz: Foto erkennen, 4 Namen zur Auswahl, 10 Fragen je Runde, aus allen Tieren, einer Region oder den gesehenen, mit Bestleistung (eigene Idee, 21.12.2026, PR #24)

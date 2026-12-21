@@ -79,6 +79,21 @@
 </dialog>
 <button id="bdtoast" class="bdtoast" hidden><span class="bdti" aria-hidden="true"></span><span class="bdtt"></span></button>
 <div id="bdlive" class="sr" role="status" aria-live="polite"></div>
+<dialog id="qzdlg" class="qrdlg frdlg qzdlg" aria-labelledby="qzh">
+ <h2 id="qzh" data-t="qz_title"></h2>
+ <label class="qzscope"><span data-t="qz_scope"></span><select id="qzsel"></select></label>
+ <div id="qzplay">
+  <div class="qzhead"><span id="qzpos"></span><span id="qzscore"></span></div>
+  <figure class="qzpic"><img id="qzimg" alt="" decoding="async"><figcaption id="qzcred"></figcaption></figure>
+  <p class="qzask" id="qzask" data-t="qz_ask"></p>
+  <div class="qzans" id="qzans" role="group" aria-labelledby="qzask"></div>
+  <p class="qzfb" id="qzfb" role="status" aria-live="polite"></p>
+  <div class="qrbtns qznext"><button id="qzgo" class="pill ghost" hidden data-t="qz_show"></button><button id="qznext" class="pill" hidden></button></div>
+ </div>
+ <div id="qzend" class="qzend" hidden><div class="qzbig" id="qzbig"></div><p id="qzres"></p><p class="frtxt small" id="qzbest"></p><div class="qrbtns"><button id="qzagain" class="pill" data-t="qz_again"></button></div></div>
+ <p class="frtxt small" id="qznone" data-t="qz_none" hidden></p>
+ <div class="qrbtns"><button id="qzclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
  <h2 id="seth" data-t="set_title"></h2>
  <label class="tglrow"><span class="tgltxt"><b data-t="nosp"></b><small data-t="nosp_d"></small></span><input type="checkbox" id="nosp" role="switch"><i class="tgl" aria-hidden="true"></i></label>
@@ -98,6 +113,7 @@
   <div class="appbar">
    <button id="friends" class="pill" data-t="cmp_btn"></button>
    <button id="journal" class="pill" data-t="jn_btn"></button>
+   <button id="quiz" class="pill" data-t="qz_btn"></button>
    <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>
    <button id="backup" class="pill" data-t="bk_btn"></button>
    <button id="settings" class="pill" data-t="set_btn"></button>

@@ -33,7 +33,7 @@ let view='all', grp='Alle';
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -471,4 +471,83 @@ $('bdclose').addEventListener('click',()=>bddlg.close?bddlg.close():bddlg.remove
 bddlg.addEventListener('click',e=>{if(e.target===bddlg)bddlg.close()});
 $('langbar').addEventListener('click',()=>setTimeout(bdUpdate,0));
 bdOn=true;bdUpdate();
+// --- Tier-Quiz: Foto zeigen, aus 4 Namen den richtigen wählen; 10 Fragen je Runde ---
+// Fragen kommen aus D (ausgeblendete Spinnen nie), wahlweise aus allen Tieren, einer Region oder nur den gesehenen.
+// Gespeichert wird nur die Bestleistung je Auswahl unter eigenem Schlüssel; Häkchen und alles andere bleiben unberührt.
+const qzdlg=$('qzdlg'), QKEY='wolpertinger-quiz', QN=10;
+let qbest={};
+try{qbest=JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){}
+if(!qbest||typeof qbest!=='object')qbest={};
+let qz=null; // {scope, qs:[{id, opts:[ids]}], i, ok, pick}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qPool=sc=>D.filter(f=>f.pics.length&&(sc==='all'||(sc==='seen'?seen[f.id]:f.r===sc)));
+function qScopes(){
+ const o=[['all','🌍 '+U('qz_all')+' ('+qPool('all').length+')']];
+ const sn=qPool('seen').length;if(sn>=4)o.push(['seen','✓ '+U('qz_seen')+' ('+sn+')']);
+ for(const r of RO){const n=qPool(r).length;if(n>=4)o.push([r,(REMO[r]||'📍')+' '+RN(r)+' ('+n+')'])}
+ return o;
+}
+function qFill(sel){
+ const o=qScopes();if(!o.some(x=>x[0]===sel))sel='all';
+ $('qzsel').innerHTML=o.map(([v,t])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('');
+ return sel;
+}
+function qStart(sc){
+ sc=qFill(sc);
+ const pool=qPool(sc),qs=shuffle(pool.slice()).slice(0,Math.min(QN,pool.length));
+ // Falsche Antworten möglichst aus derselben Klasse, damit es nicht zu leicht wird; Namen dürfen sich nicht doppeln
+ qz={scope:sc,qs:qs.map(f=>{
+  const same=shuffle(D.filter(x=>x.id!==f.id&&x.k===f.k)),rest=shuffle(D.filter(x=>x.id!==f.id&&x.k!==f.k)),opts=[f.id],nm=new Set([f.de]);
+  for(const x of [...same,...rest]){if(opts.length>=4)break;if(!nm.has(x.de)){nm.add(x.de);opts.push(x.id)}}
+  return {id:f.id,opts:shuffle(opts)}}),i:0,ok:0,pick:null};
+ qDraw();
+}
+const byId=id=>ALL.find(f=>f.id===id);
+function qDraw(){
+ const none=!qz||qz.qs.length<4;
+ $('qznone').hidden=!none;$('qzplay').hidden=none||qz.i>=qz.qs.length;$('qzend').hidden=none||qz.i<qz.qs.length;
+ if(none)return;
+ if(qz.i>=qz.qs.length){
+  const n=qz.qs.length,b=qbest[qz.scope]||0,r=qz.ok/n;
+  $('qzbig').textContent=r===1?'🏆':r>=.7?'🎉':r>=.4?'👍':'🐾';
+  $('qzres').textContent=U('qz_res').replace('{k}',qz.ok).replace('{n}',n);
+  $('qzbest').textContent=qz.newBest?U('qz_newbest'):U('qz_best').replace('{k}',b).replace('{n}',n);
+  return;
+ }
+ const q=qz.qs[qz.i],f=byId(q.id),p=f.pics[0],done=qz.pick!==null;
+ $('qzpos').textContent=U('qz_pos').replace('{i}',qz.i+1).replace('{n}',qz.qs.length);
+ $('qzscore').textContent='✓ '+qz.ok;
+ const img=$('qzimg');if(img.getAttribute('src')!==p.f)img.src=p.f;
+ img.alt=done?TR(f).n:U('qz_alt');
+ $('qzcred').innerHTML=credit(p);
+ $('qzans').innerHTML=q.opts.map(id=>{const x=byId(id),cls=!done?'':id===q.id?'ok':id===qz.pick?'no':'';
+  return `<button data-id="${esc(id)}" class="${cls}"${done?' disabled':''}><span>${esc(TR(x).n)}</span>${cls==='ok'?'<b aria-hidden="true">✓</b>':cls==='no'?'<b aria-hidden="true">✗</b>':''}</button>`}).join('');
+ const fb=$('qzfb');fb.className='qzfb'+(done?(qz.pick===q.id?' ok':' no'):'');
+ fb.textContent=!done?'':qz.pick===q.id?U('qz_ok')+' '+TR(f).note:U('qz_no').replace('{t}',TR(f).n);
+ $('qzgo').hidden=!done;$('qznext').hidden=!done;
+ $('qznext').textContent=U(qz.i+1<qz.qs.length?'qz_next':'qz_fin');
+ // Nächstes Foto schon vorladen, damit es offline wie online sofort da ist
+ const nx=qz.qs[qz.i+1];if(nx){const im=new Image();im.src=byId(nx.id).pics[0].f}
+}
+$('qzans').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-id]');if(!b||!qz||qz.pick!==null)return;
+ qz.pick=b.dataset.id;if(qz.pick===qz.qs[qz.i].id)qz.ok++;
+ qDraw();$('qznext').focus();
+});
+$('qznext').addEventListener('click',()=>{
+ qz.i++;qz.pick=null;
+ if(qz.i>=qz.qs.length&&qz.ok>(qbest[qz.scope]||0)){qbest[qz.scope]=qz.ok;qz.newBest=true;try{localStorage.setItem(QKEY,JSON.stringify(qbest))}catch(_){}}
+ qDraw();
+ const f=qz.i<qz.qs.length?$('qzans').querySelector('button'):$('qzagain');if(f)f.focus();
+});
+$('qzgo').addEventListener('click',()=>{const id=qz.qs[qz.i].id;qzdlg.close?qzdlg.close():qzdlg.removeAttribute('open');jump(id)});
+$('qzagain').addEventListener('click',()=>qStart(qz.scope));
+$('qzsel').addEventListener('change',e=>qStart(e.target.value));
+$('quiz').addEventListener('click',()=>{
+ qStart(qz&&qz.scope||(reg!=='Alle'?reg:'all'));
+ qzdlg.showModal?qzdlg.showModal():qzdlg.setAttribute('open','');
+});
+$('qzclose').addEventListener('click',()=>qzdlg.close?qzdlg.close():qzdlg.removeAttribute('open'));
+qzdlg.addEventListener('click',e=>{if(e.target===qzdlg)qzdlg.close()});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(qzdlg.open&&qz){qFill(qz.scope);qDraw()}},0));
 }

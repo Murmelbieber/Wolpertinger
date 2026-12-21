@@ -248,3 +248,29 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 @keyframes bdin{from{transform:translateY(30px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bdtoast{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Tier-Quiz */
+.qzdlg{width:min(94vw,440px)}
+.qzscope{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:0 0 12px}
+.qzscope select{flex:1;min-width:0;font:15px Inter,sans-serif;min-height:42px;padding:6px 10px;border-radius:12px;border:1px solid #c9dde5;background:#f5fafc;color:#063a52}
+.qzhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#4a6572;margin-bottom:6px}
+.qzpic{margin:0;border-radius:12px;overflow:hidden;background:#cfe4ec}
+.qzdlg .qzpic img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0}
+.qzpic figcaption{font-size:11px;color:#4a6572;padding:4px 8px;background:#f1f5f7;overflow-wrap:anywhere}
+.qzpic figcaption a{color:inherit}
+.qzask{font:700 18px/1.25 Outfit,Inter,sans-serif;margin:12px 0 8px;text-align:center}
+.qzans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qzans button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:6px 10px;border:2px solid #c9dde5;border-radius:14px;background:#f5fafc;color:#063a52;font:600 15px/1.25 Inter,sans-serif;text-align:center;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.qzans button:not(:disabled):hover{border-color:#0b86b0;background:#e0f2f8}
+.qzans button:focus-visible{outline:3px solid #0b86b0;outline-offset:1px}
+.qzans button:disabled{opacity:.55}
+.qzans button.ok{opacity:1;border-color:#0e8a52;background:#e7f8ef;color:#0a5a36}
+.qzans button.no{opacity:1;border-color:#d8432a;background:#fff0ec;color:#8a2210}
+.qzfb{min-height:1.3em;margin:10px 0 0;font-size:14px;line-height:1.4}
+.qzfb.ok{color:#0a5a36}.qzfb.no{color:#8a2210;font-weight:600}
+.qznext{margin-top:10px}
+.qzend{text-align:center;padding:8px 0}
+.qzbig{font-size:64px;line-height:1}
+.qzend p{margin:8px 0 4px}
+#qzres{font:700 22px/1.2 Outfit,Inter,sans-serif}
+.qzdlg>.qrbtns:last-child{margin-top:16px}
+@media (max-width:340px){.qzans{grid-template-columns:1fr}}

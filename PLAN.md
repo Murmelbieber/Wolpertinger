@@ -2,6 +2,13 @@
 
 Der tägliche Lauf baut pro Tag **eine** Funktion. Er nimmt dabei immer den **obersten offenen Punkt** (`- [ ]`) aus dieser Liste, hakt ihn danach ab (`- [x]`, mit Datum und PR-Nummer) und baut erst dann eigene Ideen, wenn hier nichts mehr offen ist. Neue Wünsche einfach hier eintragen.
 
+## 🐾 Tierauswahl (gilt für die täglichen 20 Tiere, geht vor der normalen Regionen-Reihenfolge)
+**Ab 23.12.2026: Schwerpunkt Indonesien**, bis Sven etwas anderes sagt.
+- Alle neuen Tiere kommen aus Indonesien, in die neue Region `indonesien` (DE „Indonesien“, EN „Indonesia“; in `i18n/ui.js` ergänzen).
+- Gut gemischt über die Inseln und Lebensräume, die man auf einer Reise erlebt: Bali, Java, Sumatra, Kalimantan (Borneo), Sulawesi, Komodo/Flores, Raja Ampat/Papua, dazu Riffe beim Schnorcheln und Tauchen (Rifffische, Schildkröten, Mantas, Nacktschnecken, Korallen …). Alle Klassen der App mischen.
+- Keine Doppelten: Vor der Auswahl `data.js` nach wissenschaftlichem Namen prüfen. Die Region `suedostasien` enthält schon indonesische Arten (z. B. Borneo-Orang-Utan, Komodowaran, Nasenaffe); diese nicht noch einmal anlegen. Auch Rifffische aus `rm` (Rotes Meer) gibt es teils schon.
+- Bekannte, wirklich sichtbare Tiere zuerst, später seltenere Endemiten (z. B. Anoa, Babirusa, Koboldmaki, Schopfmakak).
+
 ## Mein Wolpertinger (Profil mit eigenem Namen und Profilbild)
 Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/project-thread-qt6wy1`): Name, Profilbild aus Hasenform, Fell, Geweih und Reißzähnen (`avatar.js`), Bild im Freunde-Vergleich. Neue Teile in `avatar.js` nur **am Ende** einer Liste anhängen. Erweiterungen (z. B. Flügel) als offene Punkte unten eintragen.
 

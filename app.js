@@ -33,7 +33,7 @@ let view='all', grp='Alle';
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -86,6 +86,7 @@ function render(){
   </details>
   <button class="tick" id="tick-${esc(f.id)}" aria-pressed="false"><span>${esc(U('seen'))}<br><small></small></span><span class="box">${check}</span></button>
   <label class="where" hidden><span aria-hidden="true">📍</span><input type="text" class="wherein" maxlength="60" list="wherelist" autocomplete="off" enterkeyhint="done" placeholder="${esc(U('where_ph'))}" aria-label="${esc(U('where_l').replace('{t}',t.n))}"></label>
+  <label class="where when" hidden><span aria-hidden="true">📅</span><span class="whentxt">${esc(U('when'))}</span><input type="date" class="whenin" min="1900-01-01" max="${today()}" required aria-label="${esc(U('when_l').replace('{t}',t.n))}"></label>
  </div></article>`}).join('')+'<datalist id="wherelist"></datalist>';
  bindGal();paint();
 }
@@ -111,7 +112,9 @@ function paint(){
   wb.setAttribute('aria-pressed',wo);wb.title=U(wo?'wish_del':'wish_add').replace('{t}',TR(f).n);wb.setAttribute('aria-label',wb.title);
   const t=el.querySelector('.tick');t.setAttribute('aria-pressed',on);
   t.querySelector('small').textContent=on?U('on').replace('{d}',fmt(seen[f.id])):'';
-  const w=el.querySelector('.where');w.hidden=!on;
+  const dl=el.querySelector('.when'),di=dl.querySelector('input');dl.hidden=!on;
+  if(document.activeElement!==di)di.value=on?seen[f.id]:'';
+  const w=el.querySelector('.where:not(.when)');w.hidden=!on;
   const wi=w.querySelector('input');if(document.activeElement!==wi)wi.value=where[f.id]||'';
  }
  places();
@@ -156,6 +159,12 @@ function setWhere(id,v){
  if(v)where[id]=v;else delete where[id];
  saveWhere();
 }
+// „Wann gesehen?“: Datum eines Häkchens nachträglich ändern. Nur echte Tage bis heute, sonst bleibt das alte Datum stehen.
+function setWhen(id,d){
+ if(!seen[id]||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<'1900-01-01'||d>today())return false;
+ if(seen[id]!==d){seen[id]=d;save();bdToast=true;paint();bdToast=false}
+ return true;
+}
 function toggleWish(id){
  if(wish[id])delete wish[id];else wish[id]=today();
  saveWish();paint();
@@ -174,7 +183,11 @@ $('grid').addEventListener('click',e=>{
 });
 $('grid').addEventListener('input',e=>{if(e.target.classList.contains('wherein'))setWhere(e.target.closest('.card').dataset.id,e.target.value)});
 $('grid').addEventListener('change',e=>{if(e.target.classList.contains('wherein')){e.target.value=where[e.target.closest('.card').dataset.id]||'';places();if($('q').value.trim())filter();if(bdOn){bdToast=true;bdUpdate();bdToast=false}}});
-$('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('wherein'))e.target.blur()});
+$('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&/\b(wherein|whenin)\b/.test(e.target.className))e.target.blur()});
+// Datum erst beim Verlassen des Felds endgültig prüfen: Beim Tippen am PC sind Zwischenstände wie „0002“ normal
+$('grid').addEventListener('focusin',e=>{if(e.target.classList.contains('whenin'))e.target.max=today()});
+$('grid').addEventListener('change',e=>{if(e.target.classList.contains('whenin'))setWhen(e.target.closest('.card').dataset.id,e.target.value)});
+$('grid').addEventListener('focusout',e=>{if(e.target.classList.contains('whenin'))e.target.value=seen[e.target.closest('.card').dataset.id]||''});
 $('q').addEventListener('input',filter);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));filter()}));
 // Klasse wählen; nochmal tippen wählt sie wieder ab (zurück zu „Alle“)

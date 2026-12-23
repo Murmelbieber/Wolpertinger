@@ -21,3 +21,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] Abzeichen: Sammelstufen, Regionen komplett, Big Five und mehr, mit Hinweis bei neuem Abzeichen (eigene Idee, 20.12.2026, PR #23)
 - [x] Tier-Quiz: Foto erkennen, 4 Namen zur Auswahl, 10 Fragen je Runde, aus allen Tieren, einer Region oder den gesehenen, mit Bestleistung (eigene Idee, 21.12.2026, PR #24)
 - [x] „Wann gesehen?“: Datum eines gesehenen Tiers nachträglich ändern, z. B. für frühere Reisen (eigene Idee, 22.12.2026, PR #25)
+- [x] „Neu dabei“: Hinweis auf die Tiere, die seit dem letzten Besuch dazugekommen sind, mit eigener Ansicht und Plakette „Neu“ (eigene Idee, 23.12.2026, PR #27)

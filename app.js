@@ -28,12 +28,22 @@ let wish={};
 try{wish=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){}
 const saveWish=()=>{try{localStorage.setItem(MKEY,JSON.stringify(wish))}catch(e){}};
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
+// „Neu dabei“: Tiere, die seit dem letzten Besuch dazugekommen sind. Neue Tiere werden in data.js immer hinten angehängt,
+// deshalb genügt es, sich die Zahl der schon bekannten Tiere zu merken. Wer die App schon vor dieser Funktion hatte
+// (Service Worker aktiv oder gespeicherte Daten), kannte 393 Tiere; beim allerersten Besuch gilt nichts als neu.
+const NEWKEY='wolpertinger-known';
+let known0=self.TIERE.length;
+try{const k=localStorage.getItem(NEWKEY),old=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)||Object.keys(localStorage).some(x=>x.startsWith('wolpertinger-'));
+ if(/^\d+$/.test(k||''))known0=Math.min(+k,known0);else if(old)known0=Math.min(393,known0);
+ localStorage.setItem(NEWKEY,known0)}catch(e){}
+const NEW=new Set(self.TIERE.slice(known0).map(f=>f.id));
+let newOpen=NEW.size>0; // Hinweis im Kopf noch nicht angetippt oder geschlossen
 let view='all', grp='Alle';
 // Abzeichen: bdOn erst, wenn der Abzeichen-Teil unten geladen ist; bdToast = beim nächsten paint neue Abzeichen melden
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -77,7 +87,7 @@ function render(){
  <div class="gal">${pics}</div>${vars}
  <div class="cred">${f.pics[0]?credit(f.pics[0]):''}</div>
  <div class="body">
-  <div class="fam">${esc(GN(f.g))}<span class="region">${esc(RN(f.r))}</span><span class="fbadge" hidden></span></div>
+  <div class="fam">${esc(GN(f.g))}<span class="region">${esc(RN(f.r))}</span>${NEW.has(f.id)?`<span class="newb">${esc(U('new_b'))}</span>`:''}<span class="fbadge" hidden></span></div>
   <h3>${esc(t.n)}</h3><div class="sci">${esc(f.sci)}</div>
   <p class="note">${esc(t.note)}</p>
   <details><summary>${esc(U('profile'))}</summary>
@@ -118,6 +128,7 @@ function paint(){
   const wi=w.querySelector('input');if(document.activeElement!==wi)wi.value=where[f.id]||'';
  }
  places();
+ drawNew();
  $('cnt').textContent=n;
  // Merkliste: Zahl auf dem Knopf und kurzer Stand über der Liste
  const wl=D.filter(f=>wish[f.id]),ws=wl.filter(f=>seen[f.id]).length;
@@ -140,14 +151,29 @@ function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
  for(const f of D){
   const on=!!seen[f.id], fr=!!(cmp&&cmp.set.has(f.id));
-  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='wish'?!!wish[f.id]:(view==='seen')===on))&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note+' '+(on&&where[f.id]||'')).toLowerCase().includes(q));
+  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='wish'?!!wish[f.id]:view==='new'?NEW.has(f.id):(view==='seen')===on))&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note+' '+(on&&where[f.id]||'')).toLowerCase().includes(q));
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
  const wv=view==='wish',none=wv&&!D.some(f=>wish[f.id]);
  $('empty').textContent=U(none?'wish_empty':'empty');
  $('wishinfo').hidden=!wv||none;
+ $('newinfo').hidden=view!=='new';
 }
+// Hinweis „20 neue Tiere seit deinem letzten Besuch“ im Kopf und Zeile über der Liste, wenn sie gerade angezeigt werden
+function drawNew(){
+ const nl=D.filter(f=>NEW.has(f.id)),n=nl.length;
+ $('news').hidden=!newOpen||!n;
+ if(!n)return;
+ const one=n===1?'1':'n',rs=[...new Set(nl.map(f=>RN(f.r)))];
+ $('newst').textContent=U('new_'+one).replace('{n}',n);
+ $('newsr').textContent=rs.join(', ');
+ $('newsp').innerHTML=nl.filter(f=>f.pics.length).slice(0,4).map(f=>`<img src="${esc(f.pics[0].f)}" alt="" decoding="async">`).join('');
+ $('newinfot').textContent=U('new_info_'+one).replace('{n}',n).replace('{k}',nl.filter(f=>seen[f.id]).length);
+}
+// Als gesehen merken: beim nächsten Öffnen zählen nur Tiere, die danach dazukommen
+function newKnown(){newOpen=false;try{localStorage.setItem(NEWKEY,self.TIERE.length)}catch(e){}}
+function setView(v){view=v;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===v))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
 // Vorschläge für das Ortsfeld: schon benutzte Orte, die häufigsten zuerst
 function places(){
@@ -189,7 +215,15 @@ $('grid').addEventListener('focusin',e=>{if(e.target.classList.contains('whenin'
 $('grid').addEventListener('change',e=>{if(e.target.classList.contains('whenin'))setWhen(e.target.closest('.card').dataset.id,e.target.value)});
 $('grid').addEventListener('focusout',e=>{if(e.target.classList.contains('whenin'))e.target.value=seen[e.target.closest('.card').dataset.id]||''});
 $('q').addEventListener('input',filter);
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));filter()}));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.f);filter()}));
+// „Neu dabei“: Ansehen zeigt nur die neuen Tiere (andere Filter zurückgesetzt), Fertig wieder alle
+$('newsgo').addEventListener('click',()=>{
+ newKnown();$('q').value='';cview='';setView('new');setGroup('Alle');setRegion('Alle');paint();
+ const h=document.querySelector('header');scrollTo({top:h.offsetTop+h.offsetHeight-$('langbar').offsetHeight,behavior:'smooth'});
+ $('newinfo').focus({preventScroll:true});
+});
+$('newsx').addEventListener('click',()=>{newKnown();drawNew()});
+$('newdone').addEventListener('click',()=>{setView('all');filter();$('f-all').focus({preventScroll:true})});
 // Klasse wählen; nochmal tippen wählt sie wieder ab (zurück zu „Alle“)
 function setGroup(g){grp=g;$('g-all').setAttribute('aria-pressed',g==='Alle');gEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));filter()}
 gEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setGroup(grp===b.dataset.g?'Alle':b.dataset.g)});
@@ -427,7 +461,7 @@ function drawJournal(){
 function jump(id){
  const el=$('fish-'+id);if(!el)return;
  // Ist das Tier gerade ausgefiltert, alle Filter zurücksetzen, damit es sichtbar wird
- if(el.hidden){$('q').value='';view='all';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));cview='';setGroup('Alle');setRegion('Alle');paint()}
+ if(el.hidden){$('q').value='';setView('all');cview='';setGroup('Alle');setRegion('Alle');paint()}
  jndlg.close?jndlg.close():jndlg.removeAttribute('open');
  const top=el.getBoundingClientRect().top+scrollY-document.querySelector('.tools').offsetHeight-$('langbar').offsetHeight-12;
  scrollTo({top,behavior:'smooth'});

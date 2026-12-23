@@ -110,6 +110,12 @@
   <p id="intro"></p>
   <div class="prog"><b id="cnt">0</b><span id="of"></span><div class="bar"><i id="barfill"></i></div></div>
   <div class="save" id="save" data-t="save"></div>
+  <section id="news" class="news" aria-labelledby="newst" hidden>
+   <span id="newsp" class="newsp" aria-hidden="true"></span>
+   <span class="newstx"><b id="newst"></b><small id="newsr"></small></span>
+   <button id="newsgo" class="pill" data-t="new_go"></button>
+   <button id="newsx" class="newsx" data-ta="new_x">✕</button>
+  </section>
   <div class="appbar">
    <button id="friends" class="pill" data-t="cmp_btn"></button>
    <button id="journal" class="pill" data-t="jn_btn"></button>
@@ -147,7 +153,7 @@
   <div class="row famrow regrow" role="group" aria-label="Region"><button class="chip" id="r-all" aria-pressed="true" data-t="allreg"></button><div class="chips" id="regions"></div></div>
  </div>
 </div>
-<main class="band"><div class="wrap"><p class="wishinfo" id="wishinfo" role="status" hidden></p><div class="grid" id="grid"></div><p class="empty" id="empty" data-t="empty"></p></div></main>
+<main class="band"><div class="wrap"><div class="newinfo" id="newinfo" tabindex="-1" hidden><span id="newinfot"></span><button id="newdone" class="pill" data-t="new_done"></button></div><p class="wishinfo" id="wishinfo" role="status" hidden></p><div class="grid" id="grid"></div><p class="empty" id="empty" data-t="empty"></p></div></main>
 <footer class="band"><div class="wrap">
  <p data-t="f1"></p>
  <p data-t="f2"></p>

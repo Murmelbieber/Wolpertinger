@@ -97,6 +97,7 @@ function render(){
   <button class="tick" id="tick-${esc(f.id)}" aria-pressed="false"><span>${esc(U('seen'))}<br><small></small></span><span class="box">${check}</span></button>
   <label class="where" hidden><span aria-hidden="true">📍</span><input type="text" class="wherein" maxlength="60" list="wherelist" autocomplete="off" enterkeyhint="done" placeholder="${esc(U('where_ph'))}" aria-label="${esc(U('where_l').replace('{t}',t.n))}"></label>
   <label class="where when" hidden><span aria-hidden="true">📅</span><span class="whentxt">${esc(U('when'))}</span><input type="date" class="whenin" min="1900-01-01" max="${today()}" required aria-label="${esc(U('when_l').replace('{t}',t.n))}"></label>
+  <button class="pcbtn" hidden aria-label="${esc(U('pc_btn_l').replace('{t}',t.n))}">${esc(U('pc_btn'))}</button>
  </div></article>`}).join('')+'<datalist id="wherelist"></datalist>';
  bindGal();paint();
 }
@@ -124,7 +125,7 @@ function paint(){
   t.querySelector('small').textContent=on?U('on').replace('{d}',fmt(seen[f.id])):'';
   const dl=el.querySelector('.when'),di=dl.querySelector('input');dl.hidden=!on;
   if(document.activeElement!==di)di.value=on?seen[f.id]:'';
-  const w=el.querySelector('.where:not(.when)');w.hidden=!on;
+  const w=el.querySelector('.where:not(.when)');w.hidden=!on;el.querySelector('.pcbtn').hidden=!on;
   const wi=w.querySelector('input');if(document.activeElement!==wi)wi.value=where[f.id]||'';
  }
  places();
@@ -597,4 +598,78 @@ $('quiz').addEventListener('click',()=>{
 $('qzclose').addEventListener('click',()=>qzdlg.close?qzdlg.close():qzdlg.removeAttribute('open'));
 qzdlg.addEventListener('click',e=>{if(e.target===qzdlg)qzdlg.close()});
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(qzdlg.open&&qz){qFill(qz.scope);qDraw()}},0));
+// --- Postkarte: ein gesehenes Tier als Bild zum Verschicken (Foto, Name, Ort, Datum, eigener Wolpertinger) ---
+// Wird komplett auf dem Gerät gezeichnet (Canvas), funktioniert also offline; gespeichert wird nichts.
+// Der Fotonachweis steht mit auf der Karte, weil die Lizenzen (CC BY, CC BY-SA) das verlangen.
+const pcdlg=$('pcdlg'), pcC=$('pccan'), PW=1080, PH=1350;
+let pc=null, pcRun=0, pcBlob=null, pcT; // pc = {id, i: gerade gezeigtes Foto}
+const loadImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
+// Schrift so weit verkleinern, bis der Text in die Breite passt; reicht das nicht, mit … kürzen
+function pcText(c,txt,x,y,w,size,min,font){
+ let s=size;const set=()=>{c.font=font.replace('#',s+'px')};set();
+ while(s>min&&c.measureText(txt).width>w){s-=2;set()}
+ if(c.measureText(txt).width>w){const a=[...txt];while(a.length&&c.measureText(a.join('')+'…').width>w)a.pop();txt=a.join('').trimEnd()+'…'}
+ c.fillText(txt,x,y);
+}
+async function pcDraw(){
+ if(!pc)return;
+ const run=++pcRun,f=byId(pc.id),t=TR(f),p=f.pics[pc.i]||f.pics[0],place=where[f.id]||'',greet=$('pcmsg').value.replace(/\s+/g,' ').trim(),nm=myName();
+ pcBlob=null;$('pcshare').disabled=$('pcsave').disabled=true;
+ const [im,me]=await Promise.all([p?loadImg(p.f):null,loadImg('data:image/svg+xml,'+encodeURIComponent(W.svg(av).replace('<svg ','<svg width="400" height="400" '))),
+  document.fonts?Promise.all(['700 60px Outfit','500 60px Inter'].map(x=>document.fonts.load(x))).catch(()=>{}):null]);
+ if(run!==pcRun||!pc||!seen[f.id])return; // inzwischen neu gezeichnet, geschlossen oder Häkchen entfernt
+ const c=pcC.getContext('2d'),SF='Inter,system-ui,sans-serif',HF='Outfit,Inter,system-ui,sans-serif';
+ pcC.width=PW;pcC.height=PH;c.textBaseline='alphabetic';c.imageSmoothingQuality='high';
+ c.fillStyle='#fffaf0';c.fillRect(0,0,PW,PH);
+ // Foto im gleichen 4:3-Ausschnitt wie auf der Tierkarte
+ const x=40,y=40,w=1000,h=750;
+ c.save();c.beginPath();c.roundRect?c.roundRect(x,y,w,h,28):c.rect(x,y,w,h);c.clip();
+ if(im){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
+ else{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#0b86b0');g.addColorStop(1,'#063a52');c.fillStyle=g;c.fillRect(x,y,w,h);c.font='320px '+SF;c.textAlign='center';c.fillText(EMO[f.k],PW/2,y+h/2+110)}
+ c.restore();
+ // Stempel „Gesehen!“
+ c.save();c.translate(872,742);c.rotate(-.14);c.font='700 46px '+HF;c.textAlign='center';
+ const st='✓ '+U('pc_stamp'),sw=c.measureText(st).width+64;
+ c.fillStyle='#ff5b3a';c.strokeStyle='#fffaf0';c.lineWidth=8;c.beginPath();c.roundRect?c.roundRect(-sw/2,-44,sw,88,20):c.rect(-sw/2,-44,sw,88);c.fill();c.stroke();
+ c.fillStyle='#fff';c.fillText(st,0,16);c.restore();
+ // Text links, eigener Wolpertinger rechts
+ const tw=720;c.textAlign='left';
+ c.fillStyle='#063a52';pcText(c,t.n,60,888,tw,76,44,'700 # '+HF);
+ c.fillStyle='#4a6572';pcText(c,f.sci,60,938,tw,34,24,'italic 400 # '+SF);
+ c.fillStyle='#0b2533';let ty=1010;
+ if(place){pcText(c,'📍 '+place,60,ty,tw,40,28,'600 # '+SF);ty+=60}
+ pcText(c,'📅 '+longDay(seen[f.id]),60,ty,tw,36,26,'500 # '+SF);
+ if(greet){c.fillStyle='#b23a1e';pcText(c,(lang==='de'?'„':'“')+greet+(lang==='de'?'“':'”'),60,1172,960,50,30,'600 # '+HF)}
+ if(me){const ax=820,ay=850,as=200;c.save();c.beginPath();c.roundRect?c.roundRect(ax,ay,as,as,44):c.rect(ax,ay,as,as);c.fillStyle='#0b86b0';c.fill();c.clip();c.drawImage(me,ax,ay,as,as);c.restore();
+  if(nm){c.fillStyle='#063a52';c.textAlign='center';pcText(c,nm,ax+as/2,ay+as+42,240,32,22,'600 # '+SF);c.textAlign='left'}}
+ // Fußzeile: App und Fotonachweis
+ c.fillStyle='#d9e4e4';c.fillRect(60,1226,960,2);
+ c.fillStyle='#0a6e93';pcText(c,'murmelbieber.github.io/Wolpertinger',60,1272,960,30,22,'600 # '+SF);
+ if(p){c.fillStyle='#4a6572';pcText(c,U('photo')+': '+p.a+', '+p.c+', Wikimedia Commons',60,1312,960,24,18,'400 # '+SF)}
+ pcC.setAttribute('aria-label',U('pc_alt').replace('{t}',t.n)+(place?', '+place:'')+', '+longDay(seen[f.id]));
+ // Bild schon jetzt fertig machen: Teilen muss auf dem iPhone direkt auf das Tippen folgen
+ pcC.toBlob(b=>{if(run!==pcRun||!b)return;pcBlob=b;$('pcshare').disabled=$('pcsave').disabled=false},'image/jpeg',.9);
+}
+const pcFile=()=>new File([pcBlob],'wolpertinger-'+pc.id+'.jpg',{type:'image/jpeg'});
+const pcCan=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'a.jpg',{type:'image/jpeg'})]})}catch(e){return false}})();
+$('pcshare').hidden=!pcCan;$('pcsave').classList.toggle('ghost',pcCan);
+$('grid').addEventListener('click',e=>{
+ const b=e.target.closest('.pcbtn');if(!b)return;
+ const card=b.closest('.card'),g=card.querySelector('.gal');
+ pc={id:card.dataset.id,i:Math.round(g.scrollLeft/Math.max(1,g.clientWidth))};
+ $('pcmsg').value='';pcC.width=PW;pcC.height=PH;pcDraw();
+ pcdlg.showModal?pcdlg.showModal():pcdlg.setAttribute('open','');pcdlg.scrollTop=0;
+});
+$('pcmsg').addEventListener('input',()=>{pcRun++;$('pcshare').disabled=$('pcsave').disabled=true;clearTimeout(pcT);pcT=setTimeout(pcDraw,200)});
+$('pcmsg').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('pcshare').addEventListener('click',async()=>{if(pcBlob)try{await navigator.share({files:[pcFile()]})}catch(_){}});
+$('pcsave').addEventListener('click',()=>{
+ if(!pcBlob)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(pcBlob);a.download='wolpertinger-'+pc.id+'.jpg';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+$('pcclose').addEventListener('click',()=>pcdlg.close?pcdlg.close():pcdlg.removeAttribute('open'));
+pcdlg.addEventListener('click',e=>{if(e.target===pcdlg)pcdlg.close()});
+pcdlg.addEventListener('close',()=>{clearTimeout(pcT);pcRun++;pc=null});
+$('langbar').addEventListener('click',()=>setTimeout(pcDraw,0));
 }

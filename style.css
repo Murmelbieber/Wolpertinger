@@ -291,3 +291,10 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .newinfo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;font-weight:600;outline:none}
 .newinfo .pill{flex:none;background:var(--sea);color:#fff}
 .newb{font-size:12px;font-weight:700;color:#2b1d00;background:#f5b301;border-radius:99px;padding:1px 9px}
+/* Postkarte: gesehenes Tier als Bild teilen */
+.pcbtn{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px;padding:0 12px;font-weight:600;font-size:15px}
+.pcbtn:hover{border-color:var(--ok)}
+.pcdlg h2{outline:none}
+.pcdlg{width:min(94vw,420px)}
+.pccan{display:block;width:min(100%,46vh);height:auto;margin:12px auto;border-radius:10px;background:#fffaf0;box-shadow:0 4px 18px rgba(6,58,82,.28)}
+.pcdlg .pill:disabled{opacity:.5}

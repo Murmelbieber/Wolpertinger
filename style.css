@@ -298,3 +298,15 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .pcdlg{width:min(94vw,420px)}
 .pccan{display:block;width:min(100%,46vh);height:auto;margin:12px auto;border-radius:10px;background:#fffaf0;box-shadow:0 4px 18px rgba(6,58,82,.28)}
 .pcdlg .pill:disabled{opacity:.5}
+/* Vorsicht: gefährliche und giftige Tiere je Reiseziel */
+.cadlg{width:min(94vw,440px)}
+.cadlg h2{outline:none}
+.catip{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#fff0ec;color:#5e1e10;font-size:14px;line-height:1.45}
+.calist .jnday{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.calist .jnday small{flex:1 1 100%}
+.calist li button{align-items:flex-start}
+.calist .l2 li button{background:#fff0ec}
+.calist .l2 li button:hover{background:#ffe2da}
+.calist li img,.calist li .jnemo{width:64px;height:64px}
+.calist li em{font-style:normal;font-size:14px;line-height:1.4;margin-top:2px}
+.cadlg>.qrbtns:last-child{margin-top:16px}

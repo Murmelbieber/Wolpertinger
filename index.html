@@ -101,6 +101,15 @@
  <p class="frtxt small" data-t="pc_hint"></p>
  <div class="qrbtns"><button id="pcshare" class="pill" data-t="pc_share"></button><button id="pcsave" class="pill" data-t="pc_save"></button><button id="pcclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="cadlg" class="qrdlg frdlg cadlg" aria-labelledby="cah">
+ <h2 id="cah" tabindex="-1" autofocus data-t="ca_title"></h2>
+ <label class="qzscope"><span data-t="ca_scope"></span><select id="casel"></select></label>
+ <p class="catip"><b data-t="ca_tip_b"></b> <span data-t="ca_tip"></span></p>
+ <div id="calist" class="jnlist calist"></div>
+ <p class="frtxt small" id="canone" data-t="ca_none" hidden></p>
+ <p class="frtxt small" data-t="ca_hint"></p>
+ <div class="qrbtns"><button id="caclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
  <h2 id="seth" data-t="set_title"></h2>
  <label class="tglrow"><span class="tgltxt"><b data-t="nosp"></b><small data-t="nosp_d"></small></span><input type="checkbox" id="nosp" role="switch"><i class="tgl" aria-hidden="true"></i></label>
@@ -128,6 +137,7 @@
    <button id="journal" class="pill" data-t="jn_btn"></button>
    <button id="quiz" class="pill" data-t="qz_btn"></button>
    <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>
+   <button id="caution" class="pill" data-t="ca_btn"></button>
    <button id="backup" class="pill" data-t="bk_btn"></button>
    <button id="settings" class="pill" data-t="set_btn"></button>
    <button id="install" class="pill" data-t="install" hidden></button>

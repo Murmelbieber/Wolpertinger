@@ -160,6 +160,10 @@ def pruefen():
             err.append(f'{x["id"]}: Spinne ohne "sp": 1 (sonst zeigt „Keine Spinnen“ sie trotzdem)')
         if x['id'] not in en or len(en[x['id']]) != 7:
             err.append(f'{x["id"]}: englischer Text fehlt oder unvollständig')
+        if x['p']['warn'] and x.get('v') not in (0, 1, 2):
+            err.append(f'{x["id"]}: Warnhinweis ohne "v" (2 = gefährlich, 1 = beißt/sticht/giftig, 0 = nur Schutzhinweis)')
+        if x.get('v') and not x['p']['warn']:
+            err.append(f'{x["id"]}: "v" ohne Warnhinweis')
         for p in x['pics']:
             if not os.path.exists(os.path.join(ROOT, p['f'])):
                 err.append(f'{x["id"]}: Foto fehlt {p["f"]}')

@@ -672,4 +672,25 @@ $('pcclose').addEventListener('click',()=>pcdlg.close?pcdlg.close():pcdlg.remove
 pcdlg.addEventListener('click',e=>{if(e.target===pcdlg)pcdlg.close()});
 pcdlg.addEventListener('close',()=>{clearTimeout(pcT);pcRun++;pc=null});
 $('langbar').addEventListener('click',()=>setTimeout(pcDraw,0));
+// --- Vorsicht: gefährliche und giftige Tiere je Reiseziel, mit dem Warnhinweis aus dem Steckbrief ---
+// v in data.js: 2 = gefährlich, 1 = beißt, sticht oder ist giftig, 0 = Hinweis dient nur dem Schutz des Tiers (steht hier nicht).
+// r2 = weitere Regionen, in denen die Art ebenfalls vorkommt. Es wird nichts gespeichert.
+const cadlg=$('cadlg');
+let caReg='all';
+const caPool=r=>D.filter(f=>f.v&&(r==='all'||f.r===r||(f.r2||[]).includes(r)));
+function drawCaution(){
+ const rs=RO.filter(r=>caPool(r).length);if(caReg!=='all'&&!rs.includes(caReg))caReg='all';
+ $('casel').innerHTML=[['all',U('allreg')],...rs.map(r=>[r,(REMO[r]||'📍')+' '+RN(r)])].map(([v,t])=>`<option value="${esc(v)}"${v===caReg?' selected':''}>${esc(t)} (${caPool(v).length})</option>`).join('');
+ const pool=caPool(caReg);
+ $('canone').hidden=pool.length>0;
+ $('calist').innerHTML=[2,1].map(v=>{
+  const fs=pool.filter(f=>f.v===v);if(!fs.length)return '';
+  return `<section class="l${v}"><h3 class="jnday">${v===2?'🔴':'🟠'} ${esc(U('ca_l'+v))} (${fs.length})<small>${esc(U('ca_l'+v+'_d'))}</small></h3><ul>`+fs.map(f=>{const t=TR(f),p=f.pics[0];
+   return `<li><button data-id="${esc(f.id)}" title="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" loading="lazy" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><b>${esc(t.n)}</b><small>${esc(KN(f.k))}${seen[f.id]?' · ✓ '+esc(U('seen')):''}</small><em>${esc(t.warn)}</em></span></button></li>`}).join('')+'</ul></section>'}).join('');
+}
+$('caution').addEventListener('click',()=>{caReg=reg==='Alle'?'all':reg;drawCaution();cadlg.showModal?cadlg.showModal():cadlg.setAttribute('open','');cadlg.scrollTop=0});
+$('casel').addEventListener('change',e=>{caReg=e.target.value;drawCaution()});
+$('caclose').addEventListener('click',()=>cadlg.close?cadlg.close():cadlg.removeAttribute('open'));
+cadlg.addEventListener('click',e=>{if(e.target===cadlg){cadlg.close();return}const b=e.target.closest('[data-id]');if(b){cadlg.close?cadlg.close():cadlg.removeAttribute('open');jump(b.dataset.id)}});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(cadlg.open)drawCaution()},0));
 }

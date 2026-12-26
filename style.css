@@ -310,3 +310,28 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .calist li img,.calist li .jnemo{width:64px;height:64px}
 .calist li em{font-style:normal;font-size:14px;line-height:1.4;margin-top:2px}
 .cadlg>.qrbtns:last-child{margin-top:16px}
+/* Kurzliste: schmale Zeilen zum schnellen Abhaken, Antippen klappt die ganze Karte auf */
+.cpbtn{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:14px}
+.cpbtn svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cpbtn svg rect{stroke:none}
+.cpbtn[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.tools input[type=search]{flex-basis:150px}
+.cprow{display:none}
+.compact{gap:8px;align-items:start}
+.compact .card:not(.open){flex-direction:row;align-items:center;min-height:72px;border-radius:14px}
+.compact .cprow{display:block;position:absolute;inset:0;z-index:1;border:0;background:none;padding:0;border-radius:inherit;-webkit-tap-highlight-color:transparent}
+.compact .cprow:focus-visible{outline-offset:-3px}
+.compact .card:not(.open) .gal{flex:none;width:72px;align-self:stretch;aspect-ratio:auto;overflow:hidden}
+.compact .card:not(.open) .gal img{position:absolute;inset:0}
+.compact .card:not(.open) .nopic{font-size:34px}
+.compact .card:not(.open) :is(.wish,.vars,.cred,.gal figcaption,.note,.sci,details,.where,.pcbtn,.region){display:none}
+.compact .card:not(.open) .body{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:8px 64px 8px 12px}
+.compact .card:not(.open) h3{order:-1;flex:1 1 100%;font-size:17px;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.compact .card:not(.open) .fam{gap:3px 6px;line-height:1.3}
+.compact .card:not(.open) .tick{position:absolute;z-index:2;right:0;top:0;bottom:0;margin:0;padding:0;width:62px;min-height:0;justify-content:center;border:0;border-radius:0 13px 13px 0}
+.compact .card:not(.open) .tick>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.compact .card:not(.open) .tick .box{width:32px;height:32px}
+/* Aufgeklappt: runder Knopf mit Pfeil oben links klappt die Karte wieder zu */
+.compact .card.open .cprow{inset:8px auto auto 8px;width:44px;height:44px;border-radius:50%;background:rgba(6,32,44,.62)}
+.compact .card.open .cprow::after{content:'';display:block;width:11px;height:11px;margin:4px auto 0;border:solid #fff;border-width:2.5px 0 0 2.5px;transform:rotate(45deg)}
+.compact .card.open .gal figcaption{left:60px;top:17px}

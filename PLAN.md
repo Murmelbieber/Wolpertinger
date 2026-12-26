@@ -24,3 +24,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] „Neu dabei“: Hinweis auf die Tiere, die seit dem letzten Besuch dazugekommen sind, mit eigener Ansicht und Plakette „Neu“ (eigene Idee, 23.12.2026, PR #27)
 - [x] „Postkarte“: ein gesehenes Tier als Bild mit Ort, Datum, Gruß und eigenem Wolpertinger verschicken (eigene Idee, 24.12.2026, PR #28)
 - [x] „Vorsicht“: gefährliche und giftige Tiere je Reiseziel auf einen Blick, mit Foto und Verhaltenshinweis (eigene Idee, 25.12.2026, PR #29)
+- [x] „Kurzliste“: schmale Zeilen mit Foto, Name und Häkchen zum schnellen Abhaken vieler Tiere, Antippen klappt die Karte auf (eigene Idee, 26.12.2026, PR #30)

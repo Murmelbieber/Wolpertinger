@@ -39,6 +39,11 @@ try{const k=localStorage.getItem(NEWKEY),old=!!(navigator.serviceWorker&&navigat
 const NEW=new Set(self.TIERE.slice(known0).map(f=>f.id));
 let newOpen=NEW.size>0; // Hinweis im Kopf noch nicht angetippt oder geschlossen
 let view='all', grp='Alle';
+// „Kurzliste“: jedes Tier als schmale Zeile mit Foto, Name und Häkchen; Antippen klappt die ganze Karte auf (cpOpen).
+// Gemerkt wird nur, ob die Kurzliste an ist; welche Karten offen sind, gilt bis zum Neuladen.
+const CPKEY='wolpertinger-compact';
+let compact=localStorage.getItem(CPKEY)==='1';
+const cpOpen=new Set();
 // Abzeichen: bdOn erst, wenn der Abzeichen-Teil unten geladen ist; bdToast = beim nächsten paint neue Abzeichen melden
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
@@ -73,6 +78,7 @@ function render(){
  $('q').placeholder=U('search');$('q').setAttribute('aria-label',U('search_l'));
  document.querySelectorAll('#langbar button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
  document.querySelectorAll('[data-ta]').forEach(el=>{el.title=U(el.dataset.ta);el.setAttribute('aria-label',U(el.dataset.ta))});
+ drawCompact();
  if(!$('offline').hidden)$('offline').textContent=U('offline');
  gEl.innerHTML=groups.map((g,i)=>`<button id="g-${i}" aria-pressed="${g===grp}" data-g="${esc(g)}">${EMO[g]} ${esc(KN(g))}</button>`).join('');
  $('regions').innerHTML=RO.map(r=>`<button data-r="${esc(r)}" aria-pressed="${r===reg}"><span>${REMO[r]||'📍'} ${esc(RN(r))}</span><small class="rc"></small><i class="rbar" aria-hidden="true"><i></i></i></button>`).join('');
@@ -82,8 +88,9 @@ function render(){
  const t=TR(f);
  const pics=!f.pics.length?`<figure class="nopic"><span aria-hidden="true">${EMO[f.k]}</span><figcaption>${esc(U('nopic'))}</figcaption></figure>`:f.pics.map(p=>`<figure>${p.l?`<figcaption>${esc(LB(p.l))}</figcaption>`:''}<img src="${esc(p.f)}" alt="${esc(t.n)}" ${fi>3?'loading="lazy"':''} decoding="async"></figure>`).join('');
  const vars=f.pics.length>1?`<div class="vars">${f.pics.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(LB(p.l))}</button>`).join('')}</div>`:'';
- return `<article class="card" id="fish-${esc(f.id)}" data-id="${esc(f.id)}">
+ return `<article class="card${cpOpen.has(f.id)?' open':''}" id="fish-${esc(f.id)}" data-id="${esc(f.id)}">
  <button class="wish" aria-pressed="false" aria-label="${esc(U('wish_add').replace('{t}',t.n))}">${star}</button>
+ <button class="cprow" aria-expanded="${cpOpen.has(f.id)}" aria-label="${esc(U('cp_open').replace('{t}',t.n))}"></button>
  <div class="gal">${pics}</div>${vars}
  <div class="cred">${f.pics[0]?credit(f.pics[0]):''}</div>
  <div class="body">
@@ -101,6 +108,25 @@ function render(){
  </div></article>`}).join('')+'<datalist id="wherelist"></datalist>';
  bindGal();paint();
 }
+function drawCompact(){
+ $('grid').classList.toggle('compact',compact);
+ const b=$('compact');b.setAttribute('aria-pressed',compact);b.title=U(compact?'cp_off':'cp_on');
+}
+// Karte in der Kurzliste auf- oder zuklappen; beim Zuklappen zeigt die Zeile wieder das erste Foto
+function openCard(id,on){
+ const el=$('fish-'+id);if(!el)return;
+ if(on)cpOpen.add(id);else{cpOpen.delete(id);el.querySelector('.gal').scrollLeft=0}
+ el.classList.toggle('open',on);el.querySelector('.cprow').setAttribute('aria-expanded',on);
+}
+$('compact').addEventListener('click',()=>{
+ // Das oberste sichtbare Tier bleibt beim Umschalten an seiner Stelle, sonst springt die Liste
+ const top=document.querySelector('.tools').getBoundingClientRect().bottom,g=$('grid'),
+  a=g.getBoundingClientRect().top<top-20&&[...g.querySelectorAll('.card:not([hidden])')].find(c=>c.getBoundingClientRect().bottom>top+20);
+ compact=!compact;try{compact?localStorage.setItem(CPKEY,'1'):localStorage.removeItem(CPKEY)}catch(_){}
+ [...cpOpen].forEach(id=>openCard(id,false));g.querySelectorAll('.gal').forEach(x=>{if(x.scrollLeft)x.scrollLeft=0});
+ drawCompact();
+ if(a)scrollBy(0,a.getBoundingClientRect().top-document.querySelector('.tools').getBoundingClientRect().bottom-12);
+});
 function bindGal(){
  document.querySelectorAll('.gal').forEach(g=>g.addEventListener('scroll',()=>{
   const card=g.closest('.card'),f=ALL.find(x=>x.id===card.dataset.id),i=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));
@@ -203,6 +229,8 @@ function toggle(id){
 $('grid').addEventListener('click',e=>{
  const t=e.target.closest('.tick');
  if(t){toggle(t.closest('.card').dataset.id);return}
+ const r=e.target.closest('.cprow');
+ if(r){const c=r.closest('.card');openCard(c.dataset.id,!c.classList.contains('open'));return}
  const w=e.target.closest('.wish');
  if(w){toggleWish(w.closest('.card').dataset.id);return}
  const v=e.target.closest('.vars button');
@@ -464,6 +492,7 @@ function jump(id){
  // Ist das Tier gerade ausgefiltert, alle Filter zurücksetzen, damit es sichtbar wird
  if(el.hidden){$('q').value='';setView('all');cview='';setGroup('Alle');setRegion('Alle');paint()}
  jndlg.close?jndlg.close():jndlg.removeAttribute('open');
+ if(compact)openCard(id,true); // in der Kurzliste gleich die ganze Karte zeigen
  const top=el.getBoundingClientRect().top+scrollY-document.querySelector('.tools').offsetHeight-$('langbar').offsetHeight-12;
  scrollTo({top,behavior:'smooth'});
  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);

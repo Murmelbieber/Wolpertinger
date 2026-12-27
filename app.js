@@ -22,6 +22,21 @@ const WKEY='wolpertinger-where';
 let where={};
 try{where=JSON.parse(localStorage.getItem(WKEY))||{}}catch(e){}
 const saveWhere=()=>{try{localStorage.setItem(WKEY,JSON.stringify(where))}catch(e){}};
+// „Unterwegs“: aktueller Ort {p: Ort, d: letzter Tag mit Häkchen}; wird beim Abhaken als Ort eingetragen.
+// Nach 14 Tagen ohne Häkchen endet er von selbst, damit später kein alter Ort bei neuen Tieren landet.
+const TKEY='wolpertinger-trip', TDAYS=14;
+let trip=null;
+const autoWhere=new Map(); // automatisch eingetragene Orte seit dem Öffnen, damit ein versehentliches Häkchen keinen Ort hinterlässt
+function readTrip(s){
+ trip=null;
+ try{const t=JSON.parse(s);if(t&&typeof t.p==='string'&&t.p&&/^\d{4}-\d{2}-\d{2}$/.test(t.d))trip={p:t.p.slice(0,60),d:t.d}}catch(e){}
+}
+function saveTrip(){try{trip?localStorage.setItem(TKEY,JSON.stringify(trip)):localStorage.removeItem(TKEY)}catch(e){}}
+function tripPlace(){
+ if(trip&&(new Date(today())-new Date(trip.d))/864e5>TDAYS){trip=null;saveTrip()}
+ return trip?trip.p:'';
+}
+try{readTrip(localStorage.getItem(TKEY))}catch(e){}
 // Merkliste: Tiere, die ich auf der nächsten Reise sehen will ({id: Datum}), eigener Schlüssel
 const MKEY='wolpertinger-wish';
 let wish={};
@@ -223,8 +238,18 @@ function toggleWish(id){
  saveWish();paint();
 }
 function toggle(id){
- if(seen[id])delete seen[id];else seen[id]=today();
+ let auto='';
+ if(seen[id]){
+  delete seen[id];
+  if(autoWhere.has(id)&&where[id]===autoWhere.get(id)){delete where[id];saveWhere()}
+  autoWhere.delete(id);
+ }else{
+  seen[id]=today();
+  const p=tripPlace();
+  if(p){trip.d=today();saveTrip();if(!where[id]){where[id]=auto=p;autoWhere.set(id,p);saveWhere()}}
+ }
  save();bdToast=true;paint();bdToast=false;
+ trShow(auto);
 }
 $('grid').addEventListener('click',e=>{
  const t=e.target.closest('.tick');
@@ -265,6 +290,7 @@ $('r-all').addEventListener('click',()=>{setRegion('Alle');$('regions').scrollTo
 addEventListener('storage',e=>{if(e.key===KEY){try{seen=JSON.parse(e.newValue)||{}}catch(_){seen={}}paint()}
  if(e.key===MKEY){try{wish=JSON.parse(e.newValue)||{}}catch(_){wish={}}paint()}
  if(e.key===WKEY){try{where=JSON.parse(e.newValue)||{}}catch(_){where={}}paint()}
+ if(e.key===TKEY){readTrip(e.newValue);drawTrip()}
  if(e.key===SKEY){nosp=e.newValue==='1';setD();render();if(typeof setInfo==='function')setInfo()}});
 const lbh=()=>document.documentElement.style.setProperty('--lbh',$('langbar').offsetHeight+'px');
 addEventListener('resize',lbh);lbh();
@@ -722,4 +748,35 @@ $('casel').addEventListener('change',e=>{caReg=e.target.value;drawCaution()});
 $('caclose').addEventListener('click',()=>cadlg.close?cadlg.close():cadlg.removeAttribute('open'));
 cadlg.addEventListener('click',e=>{if(e.target===cadlg){cadlg.close();return}const b=e.target.closest('[data-id]');if(b){cadlg.close?cadlg.close():cadlg.removeAttribute('open');jump(b.dataset.id)}});
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(cadlg.open)drawCaution()},0));
+// --- Unterwegs: aktuellen Ort einmal eintragen, danach bekommt ihn jedes neu abgehakte Tier (siehe toggle) ---
+// Schon eingetragene Orte werden nie überschrieben. Der Ort des Tiers steht wie immer unter „Wo gesehen?“ und lässt sich dort ändern.
+const trdlg=$('trdlg');
+let trT;
+function drawTrip(){
+ const p=tripPlace(),b=$('trip');
+ b.textContent=p?'📍 '+p:U('tr_btn');b.classList.toggle('act',!!p);
+ b.title=p?U('tr_on').replace('{p}',p):U('tr_title');b.setAttribute('aria-label',b.title);
+ $('tron').hidden=!p;$('tron').textContent=p?U('tr_on').replace('{p}',p):'';
+ $('trgo').textContent=U(p?'tr_save':'tr_go');$('trend').hidden=!p;
+ $('trin').placeholder=U('tr_ph');
+}
+// Kurz unten zeigen, welcher Ort eingetragen wurde; eine Meldung über ein neues Abzeichen hat Vorrang
+function trShow(p){
+ const t=$('trtoast');clearTimeout(trT);t.textContent='';t.hidden=true;drawTrip();
+ if(!p||!$('bdtoast').hidden)return;
+ t.hidden=false;t.textContent=U('tr_done').replace('{p}',p);trT=setTimeout(()=>{t.hidden=true},2500);
+}
+const trClose=()=>trdlg.close?trdlg.close():trdlg.removeAttribute('open');
+$('trip').addEventListener('click',()=>{drawTrip();$('trin').value=tripPlace();trdlg.showModal?trdlg.showModal():trdlg.setAttribute('open','')});
+$('trform').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=$('trin').value.replace(/\s+/g,' ').trim().slice(0,60);
+ if(!v){$('trin').focus();return}
+ trip={p:v,d:today()};saveTrip();drawTrip();trClose();
+});
+$('trend').addEventListener('click',()=>{trip=null;saveTrip();drawTrip();trClose()});
+$('trclose').addEventListener('click',trClose);
+trdlg.addEventListener('click',e=>{if(e.target===trdlg)trClose()});
+$('langbar').addEventListener('click',()=>setTimeout(drawTrip,0));
+drawTrip();
 }

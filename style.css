@@ -335,3 +335,10 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .compact .card.open .cprow{inset:8px auto auto 8px;width:44px;height:44px;border-radius:50%;background:rgba(6,32,44,.62)}
 .compact .card.open .cprow::after{content:'';display:block;width:11px;height:11px;margin:4px auto 0;border:solid #fff;border-width:2.5px 0 0 2.5px;transform:rotate(45deg)}
 .compact .card.open .gal figcaption{left:60px;top:17px}
+/* Unterwegs: aktueller Ort, der beim Abhaken automatisch eingetragen wird */
+.trbtn{max-width:min(100%,280px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trbtn.act{background:#f5b301;color:#2b1d00}
+.trdlg h2{outline:none}
+.trdlg .bkacts{margin:12px 0}
+.trdlg .bkinfo{font-weight:600;overflow-wrap:anywhere}
+.trtoast{display:block;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 2px var(--ok);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

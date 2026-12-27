@@ -110,6 +110,18 @@
  <p class="frtxt small" data-t="ca_hint"></p>
  <div class="qrbtns"><button id="caclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="trdlg" class="qrdlg frdlg trdlg" aria-labelledby="trh">
+ <h2 id="trh" tabindex="-1" autofocus data-t="tr_title"></h2>
+ <p class="frtxt" data-t="tr_intro"></p>
+ <p class="bkinfo" id="tron" hidden></p>
+ <form id="trform">
+  <label class="frname"><span data-t="tr_l"></span><input id="trin" type="text" maxlength="60" list="wherelist" autocomplete="off" enterkeyhint="done"></label>
+  <div class="bkacts"><button id="trgo" class="pill"></button><button id="trend" type="button" class="pill ghost" data-t="tr_end" hidden></button></div>
+ </form>
+ <p class="frtxt small" data-t="tr_hint"></p>
+ <div class="qrbtns"><button id="trclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
+<div id="trtoast" class="bdtoast trtoast" role="status" hidden></div>
 <dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
  <h2 id="seth" data-t="set_title"></h2>
  <label class="tglrow"><span class="tgltxt"><b data-t="nosp"></b><small data-t="nosp_d"></small></span><input type="checkbox" id="nosp" role="switch"><i class="tgl" aria-hidden="true"></i></label>
@@ -134,6 +146,7 @@
   </section>
   <div class="appbar">
    <button id="friends" class="pill" data-t="cmp_btn"></button>
+   <button id="trip" class="pill trbtn"></button>
    <button id="journal" class="pill" data-t="jn_btn"></button>
    <button id="quiz" class="pill" data-t="qz_btn"></button>
    <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>

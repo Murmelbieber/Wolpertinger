@@ -26,3 +26,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] „Vorsicht“: gefährliche und giftige Tiere je Reiseziel auf einen Blick, mit Foto und Verhaltenshinweis (eigene Idee, 25.12.2026, PR #29)
 - [x] „Kurzliste“: schmale Zeilen mit Foto, Name und Häkchen zum schnellen Abhaken vieler Tiere, Antippen klappt die Karte auf (eigene Idee, 26.12.2026, PR #30)
 - [x] „Unterwegs“: aktuellen Ort einmal eintragen, danach bekommt ihn jedes neu abgehakte Tier automatisch (eigene Idee, 27.12.2026, PR #31)
+- [x] „Jahresrückblick“: das eigene Tierjahr in Zahlen als Bild zum Teilen, mit Jahresauswahl und Vergleich zum Vorjahr (eigene Idee, 28.12.2026, PR #32)

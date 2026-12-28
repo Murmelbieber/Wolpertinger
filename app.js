@@ -705,6 +705,10 @@ async function pcDraw(){
  // Bild schon jetzt fertig machen: Teilen muss auf dem iPhone direkt auf das Tippen folgen
  pcC.toBlob(b=>{if(run!==pcRun||!b)return;pcBlob=b;$('pcshare').disabled=$('pcsave').disabled=false},'image/jpeg',.9);
 }
+function saveBlob(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
 const pcFile=()=>new File([pcBlob],'wolpertinger-'+pc.id+'.jpg',{type:'image/jpeg'});
 const pcCan=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'a.jpg',{type:'image/jpeg'})]})}catch(e){return false}})();
 $('pcshare').hidden=!pcCan;$('pcsave').classList.toggle('ghost',pcCan);
@@ -719,9 +723,7 @@ $('pcmsg').addEventListener('input',()=>{pcRun++;$('pcshare').disabled=$('pcsave
 $('pcmsg').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('pcshare').addEventListener('click',async()=>{if(pcBlob)try{await navigator.share({files:[pcFile()]})}catch(_){}});
 $('pcsave').addEventListener('click',()=>{
- if(!pcBlob)return;
- const a=document.createElement('a');a.href=URL.createObjectURL(pcBlob);a.download='wolpertinger-'+pc.id+'.jpg';document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ if(pcBlob)saveBlob(pcBlob,'wolpertinger-'+pc.id+'.jpg');
 });
 $('pcclose').addEventListener('click',()=>pcdlg.close?pcdlg.close():pcdlg.removeAttribute('open'));
 pcdlg.addEventListener('click',e=>{if(e.target===pcdlg)pcdlg.close()});
@@ -779,4 +781,82 @@ $('trclose').addEventListener('click',trClose);
 trdlg.addEventListener('click',e=>{if(e.target===trdlg)trClose()});
 $('langbar').addEventListener('click',()=>setTimeout(drawTrip,0));
 drawTrip();
+// --- Jahresrückblick: das eigene Tierjahr als Bild zum Teilen (Zahlen, Klassen, stärkster Tag) ---
+// Wird nur aus den vorhandenen Daten berechnet (Datum und Ort der gesehenen Tiere), gespeichert wird nichts.
+// Auf dem Bild sind bewusst keine Tierfotos, damit kein Fotonachweis nötig ist; die Fotos stehen in der Liste darunter.
+const rvdlg=$('rvdlg'), rvC=$('rvcan');
+let rvY='', rvRun=0, rvBlob=null;
+const rvYears=()=>[...new Set(D.map(f=>seen[f.id]).filter(isDay).map(d=>d.slice(0,4)))].sort().reverse();
+// Häufigster Wert einer Liste als [Wert, Anzahl]; bei Gleichstand der zuerst genannte
+function topOf(a){const c=new Map();for(const v of a)c.set(v,(c.get(v)||0)+1);return [...c].reduce((m,x)=>!m||x[1]>m[1]?x:m,null)}
+function rvStats(y){
+ // Am selben Tag gesehene Tiere in der Reihenfolge, in der sie abgehakt wurden
+ const ord=Object.keys(seen),inY=v=>D.filter(f=>isDay(seen[f.id])&&seen[f.id].startsWith(v+'-'));
+ const list=inY(y).sort((a,b)=>seen[a.id].localeCompare(seen[b.id])||ord.indexOf(a.id)-ord.indexOf(b.id));
+ const uniq=g=>new Set(list.map(g).filter(Boolean)).size,day=topOf(list.map(f=>seen[f.id]));
+ return {list,n:list.length,days:uniq(f=>seen[f.id]),places:uniq(f=>where[f.id]),regs:uniq(f=>f.r),
+  cls:KO.map(k=>[k,list.filter(f=>f.k===k).length]),day,dayPlace:day?(topOf(list.filter(f=>seen[f.id]===day[0]&&where[f.id]).map(f=>where[f.id]))||[''])[0]:'',
+  reg:topOf(list.map(f=>f.r)),prev:inY(String(y-1)).length};
+}
+function rvLines(s){
+ const L=['🔥 '+U('rv_day').replace('{d}',shortDay(s.day[0])).replace('{a}',PN('jn_a',s.day[1]))+(s.dayPlace?' · '+s.dayPlace:''),
+  (REMO[s.reg[0]]||'📍')+' '+U('rv_reg').replace('{r}',RN(s.reg[0])).replace('{a}',PN('jn_a',s.reg[1]))];
+ if(s.prev){const d=s.n-s.prev;L.push('📊 '+U(d>0?'rv_more':d<0?'rv_less':'rv_same').replace('{n}',Math.abs(d)).replace('{a}',PN('jn_a',Math.abs(d))).replace('{y}',rvY-1))}
+ return L;
+}
+const shortDay=d=>{const [y,m,t]=d.split('-').map(Number);try{return new Date(y,m-1,t).toLocaleDateString(U('jn_loc'),{day:'numeric',month:'long'})}catch(_){return fmt(d)}};
+async function rvDraw(){
+ const run=++rvRun,ys=rvYears();
+ if(!ys.includes(rvY))rvY=ys[0]||'';
+ rvBlob=null;$('rvshare').disabled=$('rvsave').disabled=true;
+ $('rvnone').hidden=!!ys.length;$('rvbox').hidden=!ys.length;
+ if(!ys.length)return;
+ $('rvsel').innerHTML=ys.map(y=>`<option${y===rvY?' selected':''}>${y}</option>`).join('');
+ const y=rvY,s=rvStats(y),lines=rvLines(s),nm=myName(),lab=U('rv_tiles'),
+  tiles=[s.n,s.days,s.places,s.regs].map((n,i)=>[n,lab[i][n===1?0:1]]);
+ const pick=[[s.list[0],'rv_first'],[s.list[s.n-1],'rv_last']].slice(0,s.n>1?2:1);
+ $('rvlist').innerHTML='<ul>'+pick.map(([f,k])=>{const t=TR(f),p=f.pics[0];
+  return `<li><button data-id="${esc(f.id)}" aria-label="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><small>${esc(U(k).replace('{y}',y))}</small><b>${esc(t.n)}</b><small>${esc(shortDay(seen[f.id]))}${where[f.id]?' · 📍 '+esc(where[f.id]):''}</small></span></button></li>`}).join('')+'</ul>';
+ rvC.setAttribute('aria-label',U('rv_h')+' '+y+': '+tiles.map(t=>t.join(' ')).join(', ')+'. '+s.cls.filter(x=>x[1]).map(([k,n])=>KN(k)+' '+n).join(', ')+'. '+lines.map(l=>l.replace(/^\S+ /,'')).join('. '));
+ const [me]=await Promise.all([loadImg('data:image/svg+xml,'+encodeURIComponent(W.svg(av).replace('<svg ','<svg width="400" height="400" '))),
+  document.fonts?Promise.all(['700 60px Outfit','500 60px Inter'].map(x=>document.fonts.load(x))).catch(()=>{}):null]);
+ if(run!==rvRun)return; // inzwischen neu gezeichnet oder geschlossen
+ const c=rvC.getContext('2d'),SF='Inter,system-ui,sans-serif',HF='Outfit,Inter,system-ui,sans-serif';
+ const box=(x,y,w,h,r,col)=>{c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()};
+ rvC.width=PW;rvC.height=PH;c.textBaseline='alphabetic';c.imageSmoothingQuality='high';
+ const g=c.createLinearGradient(0,0,0,PH);g.addColorStop(0,'#0b86b0');g.addColorStop(1,'#063a52');c.fillStyle=g;c.fillRect(0,0,PW,PH);
+ // Kopf: Titel und Jahr links, eigener Wolpertinger rechts
+ c.textAlign='left';c.fillStyle='#d6eef6';pcText(c,U('rv_h'),60,120,680,60,36,'600 # '+HF);
+ c.fillStyle='#fff';c.font='700 190px '+HF;c.fillText(y,52,290);
+ if(me){box(800,60,220,220,48,'rgba(255,255,255,.16)');c.save();c.beginPath();c.roundRect?c.roundRect(800,60,220,220,48):c.rect(800,60,220,220);c.clip();c.drawImage(me,800,60,220,220);c.restore();
+  if(nm){c.fillStyle='#fff';c.textAlign='center';pcText(c,nm,910,322,270,34,22,'600 # '+SF)}}
+ // Vier Zahlen
+ c.textAlign='center';
+ tiles.forEach(([n,l],i)=>{const x=60+i*245;box(x,360,225,170,28,i?'#fff':'#f5b301');
+  c.fillStyle='#063a52';pcText(c,String(n),x+112,450,190,84,50,'700 # '+HF);pcText(c,l,x+112,503,200,32,22,'600 # '+SF)});
+ // Balken je Klasse
+ box(60,560,960,420,28,'rgba(255,255,255,.12)');
+ const max=Math.max(...s.cls.map(x=>x[1]));
+ s.cls.forEach(([k,n],i)=>{const yy=624+i*63;c.globalAlpha=n?1:.55;c.textAlign='left';c.fillStyle='#fff';
+  c.font='36px '+SF;c.fillText(EMO[k],90,yy);pcText(c,KN(k),150,yy,230,32,22,'600 # '+SF);
+  box(395,yy-25,520,28,14,'rgba(255,255,255,.18)');if(n)box(395,yy-25,Math.max(28,520*n/max),28,14,'#ff5b3a');
+  c.fillStyle='#fff';c.textAlign='right';c.font='700 36px '+HF;c.fillText(n,990,yy+1);c.globalAlpha=1});
+ c.textAlign='left';c.fillStyle='#fff';
+ lines.forEach((l,i)=>pcText(c,l,60,1052+i*66,960,38,26,'600 # '+SF));
+ c.fillStyle='rgba(255,255,255,.3)';c.fillRect(60,1250,960,2);
+ c.fillStyle='#d6eef6';pcText(c,'murmelbieber.github.io/Wolpertinger',60,1302,960,30,22,'600 # '+SF);
+ // Bild schon jetzt fertig machen: Teilen muss auf dem iPhone direkt auf das Tippen folgen
+ rvC.toBlob(b=>{if(run!==rvRun||!b)return;rvBlob=b;$('rvshare').disabled=$('rvsave').disabled=false},'image/jpeg',.92);
+}
+const rvName=()=>'wolpertinger-'+rvY+'.jpg', rvClose=()=>rvdlg.close?rvdlg.close():rvdlg.removeAttribute('open');
+$('rvshare').hidden=!pcCan;$('rvsave').classList.toggle('ghost',pcCan);
+$('review').addEventListener('click',()=>{rvY='';rvDraw();rvdlg.showModal?rvdlg.showModal():rvdlg.setAttribute('open','');rvdlg.scrollTop=0});
+$('rvsel').addEventListener('change',e=>{rvY=e.target.value;rvDraw()});
+$('rvshare').addEventListener('click',async()=>{if(rvBlob)try{await navigator.share({files:[new File([rvBlob],rvName(),{type:'image/jpeg'})]})}catch(_){}});
+$('rvsave').addEventListener('click',()=>{if(rvBlob)saveBlob(rvBlob,rvName())});
+$('rvclose').addEventListener('click',rvClose);
+rvdlg.addEventListener('click',e=>{if(e.target===rvdlg){rvClose();return}const b=e.target.closest('[data-id]');if(b){rvClose();jump(b.dataset.id)}});
+rvdlg.addEventListener('close',()=>{rvRun++;rvBlob=null});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(rvdlg.open)rvDraw()},0));
+addEventListener('storage',()=>{if(rvdlg.open)rvDraw()});
 }

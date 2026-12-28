@@ -342,3 +342,6 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .trdlg .bkacts{margin:12px 0}
 .trdlg .bkinfo{font-weight:600;overflow-wrap:anywhere}
 .trtoast{display:block;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 2px var(--ok);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Jahresrückblick: Bild mit Zahlen, darunter erstes und letztes Tier des Jahres */
+.rvdlg .qzscope{margin-top:12px}
+.rvlist{margin-top:16px}

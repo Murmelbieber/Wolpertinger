@@ -121,6 +121,18 @@
  <p class="frtxt small" data-t="tr_hint"></p>
  <div class="qrbtns"><button id="trclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="rvdlg" class="qrdlg frdlg pcdlg rvdlg" aria-labelledby="rvh">
+ <h2 id="rvh" tabindex="-1" autofocus data-t="rv_title"></h2>
+ <div id="rvbox">
+  <label class="qzscope"><span data-t="rv_scope"></span><select id="rvsel"></select></label>
+  <canvas id="rvcan" class="pccan" width="1080" height="1350" role="img"></canvas>
+  <div class="qrbtns"><button id="rvshare" class="pill" data-t="pc_share"></button><button id="rvsave" class="pill" data-t="pc_save"></button></div>
+  <div id="rvlist" class="jnlist rvlist"></div>
+  <p class="frtxt small" data-t="rv_hint"></p>
+ </div>
+ <p class="frtxt small" id="rvnone" data-t="rv_none" hidden></p>
+ <div class="qrbtns"><button id="rvclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <div id="trtoast" class="bdtoast trtoast" role="status" hidden></div>
 <dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
  <h2 id="seth" data-t="set_title"></h2>
@@ -148,6 +160,7 @@
    <button id="friends" class="pill" data-t="cmp_btn"></button>
    <button id="trip" class="pill trbtn"></button>
    <button id="journal" class="pill" data-t="jn_btn"></button>
+   <button id="review" class="pill" data-t="rv_btn"></button>
    <button id="quiz" class="pill" data-t="qz_btn"></button>
    <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>
    <button id="caution" class="pill" data-t="ca_btn"></button>

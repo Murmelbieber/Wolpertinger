@@ -133,6 +133,19 @@
  <p class="frtxt small" id="rvnone" data-t="rv_none" hidden></p>
  <div class="qrbtns"><button id="rvclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="bgdlg" class="qrdlg frdlg bgdlg" aria-labelledby="bgh">
+ <h2 id="bgh" tabindex="-1" autofocus data-t="bg_title"></h2>
+ <p class="frtxt small" data-t="bg_intro"></p>
+ <div id="bgbox">
+  <label class="qzscope"><span data-t="bg_scope"></span><select id="bgsel"></select></label>
+  <p class="bgstat" id="bgstat" role="status"></p>
+  <div id="bggrid" class="bggrid" role="group" aria-labelledby="bgh"></div>
+  <div id="bginfo" class="bginfo" hidden><b id="bginfot"></b><button id="bgundo" class="pill ghost" data-t="bg_undo"></button><button id="bgshow" class="pill ghost" data-t="qz_show"></button></div>
+  <p class="frtxt small" data-t="bg_hint"></p>
+ </div>
+ <p class="frtxt small" id="bgnone" data-t="bg_none" hidden></p>
+ <div class="qrbtns"><button id="bgnew" class="pill" data-t="bg_new"></button><button id="bgclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <div id="trtoast" class="bdtoast trtoast" role="status" hidden></div>
 <dialog id="setdlg" class="qrdlg frdlg setdlg" aria-labelledby="seth">
  <h2 id="seth" data-t="set_title"></h2>
@@ -162,6 +175,7 @@
    <button id="journal" class="pill" data-t="jn_btn"></button>
    <button id="review" class="pill" data-t="rv_btn"></button>
    <button id="quiz" class="pill" data-t="qz_btn"></button>
+   <button id="bingo" class="pill" data-t="bg_btn"></button>
    <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>
    <button id="caution" class="pill" data-t="ca_btn"></button>
    <button id="backup" class="pill" data-t="bk_btn"></button>

@@ -63,7 +63,7 @@ const cpOpen=new Set();
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -238,7 +238,7 @@ function toggleWish(id){
  saveWish();paint();
 }
 function toggle(id){
- let auto='';
+ let auto='';const bg0=bgScore(id);
  if(seen[id]){
   delete seen[id];
   if(autoWhere.has(id)&&where[id]===autoWhere.get(id)){delete where[id];saveWhere()}
@@ -249,7 +249,7 @@ function toggle(id){
   if(p){trip.d=today();saveTrip();if(!where[id]){where[id]=auto=p;autoWhere.set(id,p);saveWhere()}}
  }
  save();bdToast=true;paint();bdToast=false;
- trShow(auto);
+ trShow(auto,bgWon(id,bg0));
 }
 $('grid').addEventListener('click',e=>{
  const t=e.target.closest('.tick');
@@ -762,11 +762,12 @@ function drawTrip(){
  $('trgo').textContent=U(p?'tr_save':'tr_go');$('trend').hidden=!p;
  $('trin').placeholder=U('tr_ph');
 }
-// Kurz unten zeigen, welcher Ort eingetragen wurde; eine Meldung über ein neues Abzeichen hat Vorrang
-function trShow(p){
- const t=$('trtoast');clearTimeout(trT);t.textContent='';t.hidden=true;drawTrip();
- if(!p||!$('bdtoast').hidden)return;
- t.hidden=false;t.textContent=U('tr_done').replace('{p}',p);trT=setTimeout(()=>{t.hidden=true},2500);
+// Kurz unten zeigen, dass es ein Bingo gab (won) oder welcher Ort eingetragen wurde.
+// Eine Meldung über ein neues Abzeichen hat Vorrang; ein Bingo kommt dann direkt danach.
+function trShow(p,won){
+ const t=$('trtoast'),show=()=>{t.hidden=false;t.textContent=won||U('tr_done').replace('{p}',p);trT=setTimeout(()=>{t.hidden=true},won?4000:2500)};
+ clearTimeout(trT);t.textContent='';t.hidden=true;drawTrip();
+ if($('bdtoast').hidden){if(won||p)show()}else if(won)trT=setTimeout(show,4700);
 }
 const trClose=()=>trdlg.close?trdlg.close():trdlg.removeAttribute('open');
 $('trip').addEventListener('click',()=>{drawTrip();$('trin').value=tripPlace();trdlg.showModal?trdlg.showModal():trdlg.setAttribute('open','')});
@@ -859,4 +860,73 @@ rvdlg.addEventListener('click',e=>{if(e.target===rvdlg){rvClose();return}const b
 rvdlg.addEventListener('close',()=>{rvRun++;rvBlob=null});
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(rvdlg.open)rvDraw()},0));
 addEventListener('storage',()=>{if(rvdlg.open)rvDraw()});
+// --- Reise-Bingo: 9 noch nicht gesehene Tiere eines Reiseziels als 3×3-Karte; drei in einer Reihe sind ein Bingo ---
+// Gespeichert werden nur die Karten je Region ({cur: Region, cards: {Region: [9 ids]}}). Ob ein Feld gefunden ist, steht
+// in den normalen Häkchen (seen): Antippen hakt das Tier ab, ein Häkchen in der Liste füllt das Feld.
+const bgdlg=$('bgdlg'), BGKEY='wolpertinger-bingo', BGL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let bg={cur:'',cards:{}}, bgPick='';
+const bgMine=new Set(); // hier auf der Karte abgehakt, seit der Dialog offen ist: nur das lässt sich mit einem Tipp zurücknehmen
+function bgRead(s){
+ bg={cur:'',cards:{}};
+ try{const o=JSON.parse(s);if(o&&typeof o==='object'){
+  if(RO.includes(o.cur))bg.cur=o.cur;
+  for(const r of RO){const c=o.cards&&o.cards[r];if(Array.isArray(c)&&c.length===9)bg.cards[r]=c.map(id=>ALL.some(f=>f.id===id)?id:null)}
+ }}catch(e){}
+}
+const bgSave=()=>{try{localStorage.setItem(BGKEY,JSON.stringify(bg))}catch(e){}};
+try{bgRead(localStorage.getItem(BGKEY))}catch(e){}
+const bgPool=r=>D.filter(f=>f.r===r&&f.pics.length&&!seen[f.id]);
+// Karte einer Region; ausgeblendete Spinnen werden durch ein anderes Tier ersetzt, notfalls durch ein freies Feld (null)
+function bgCard(r){
+ const c=bg.cards[r];if(!c)return null;
+ if(c.some(id=>id&&!DS.has(id))){const p=shuffle(bgPool(r).filter(f=>!c.includes(f.id)));c.forEach((id,i)=>{if(id&&!DS.has(id))c[i]=p.length?p.pop().id:null});bgSave()}
+ return c;
+}
+function bgNew(r){
+ const p=bgPool(r);if(p.length<9)return false;
+ bg.cards[r]=shuffle(p).slice(0,9).map(f=>f.id);bg.cur=r;bgPick='';bgMine.clear();bgSave();return true;
+}
+const bgHit=id=>!id||!!seen[id];
+const bgRows=c=>BGL.filter(l=>l.every(i=>bgHit(c[i])));
+// Stand der Karte, auf der das Tier steht: vor und nach dem Abhaken vergleichen, um ein neues Bingo zu melden
+function bgScore(id){const f=byId(id),c=f&&bgCard(f.r);return c&&c.includes(id)?{n:bgRows(c).length,k:c.filter(bgHit).length}:null}
+function bgWon(id,was){
+ const now=was&&bgScore(id);if(!now||now.n<=was.n)return '';
+ return U(now.k===9?'bg_toastf':'bg_toast').replace('{r}',RN(byId(id).r));
+}
+function drawBingo(){
+ const rs=RO.filter(r=>bg.cards[r]||bgPool(r).length>=9),r=rs.includes(bg.cur)?bg.cur:rs[0];
+ $('bgbox').hidden=!r;
+ if(!r){$('bgnone').hidden=false;$('bgnew').hidden=true;return}
+ bg.cur=r;if(!bg.cards[r])bgNew(r);
+ const c=bgCard(r),rows=bgRows(c),k=c.filter(bgHit).length,win=new Set(rows.flat());
+ $('bgsel').innerHTML=rs.map(x=>{const y=bg.cards[x];return `<option value="${esc(x)}"${x===r?' selected':''}>${REMO[x]||'📍'} ${esc(RN(x))}${y?' ('+y.filter(bgHit).length+'/9)':''}</option>`}).join('');
+ const st=U(k===9?'bg_full':rows.length>1?'bg_bn':rows.length?'bg_b1':'bg_stat').replace('{k}',k).replace('{b}',rows.length);
+ if($('bgstat').textContent!==st)$('bgstat').textContent=st;
+ $('bgstat').classList.toggle('win',rows.length>0);
+ const foc=bgdlg.contains(document.activeElement)&&document.activeElement.dataset.i;
+ $('bggrid').innerHTML=c.map((id,i)=>{
+  if(!id)return `<span class="on free${win.has(i)?' win':''}" aria-hidden="true">⭐</span>`;
+  const f=byId(id),t=TR(f),on=!!seen[id];
+  return `<button data-i="${i}" data-id="${esc(id)}" aria-pressed="${on}" class="${on?'on':''}${win.has(i)?' win':''}"><img src="${esc(f.pics[0].f)}" alt="" decoding="async"><span lang="${lang}">${esc(t.n)}</span>${on?`<i aria-hidden="true">${check}</i>`:''}</button>`}).join('');
+ if(foc){const b=$('bggrid').querySelector(`[data-i="${foc}"]`);if(b)b.focus({preventScroll:true})}
+ const p=c.includes(bgPick)&&seen[bgPick]?bgPick:'';
+ $('bginfo').hidden=!p;if(p){$('bginfot').textContent=U('bg_done').replace('{t}',TR(byId(p)).n);$('bgundo').hidden=!bgMine.has(p)}
+ const few=bgPool(r).length<9;$('bgnone').hidden=!few;$('bgnew').hidden=few;
+}
+const bgClose=()=>bgdlg.close?bgdlg.close():bgdlg.removeAttribute('open');
+$('bingo').addEventListener('click',()=>{if(reg!=='Alle')bg.cur=reg;bgPick='';bgMine.clear();drawBingo();bgdlg.showModal?bgdlg.showModal():bgdlg.setAttribute('open','');bgdlg.scrollTop=0});
+$('bggrid').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const id=b.dataset.id;bgPick=id;if(!seen[id]){bgMine.add(id);toggle(id)}
+ drawBingo();
+});
+$('bgundo').addEventListener('click',()=>{const id=bgPick;if(bgMine.has(id)&&seen[id]){bgMine.delete(id);toggle(id)}bgPick='';drawBingo();const b=$('bggrid').querySelector(`[data-id="${id}"]`);if(b)b.focus({preventScroll:true})});
+$('bgshow').addEventListener('click',()=>{const id=bgPick;bgClose();jump(id)});
+$('bgsel').addEventListener('change',e=>{bg.cur=e.target.value;bgPick='';bgSave();drawBingo()});
+$('bgnew').addEventListener('click',()=>{bgNew(bg.cur);drawBingo()});
+$('bgclose').addEventListener('click',bgClose);
+bgdlg.addEventListener('click',e=>{if(e.target===bgdlg)bgClose()});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(bgdlg.open)drawBingo()},0));
+addEventListener('storage',e=>{if(e.key===BGKEY)bgRead(e.newValue);if(bgdlg.open)drawBingo()});
 }

@@ -5,7 +5,7 @@ Der tägliche Lauf baut pro Tag **eine** Funktion. Er nimmt dabei immer den **ob
 ## 🐾 Tierauswahl (gilt für die täglichen 20 Tiere, geht vor der normalen Regionen-Reihenfolge)
 **Zurzeit kein Schwerpunkt** (Stand 28.12.2026): wieder die normale Reihenfolge Region für Region.
 - **Keine weiteren Tiere für `indonesien`** – der Indonesien-Schwerpunkt (23.–28.12.2026, 120 Tiere) ist beendet, Sven: „Indonesien reicht“. Die vorhandenen Tiere bleiben.
-- Zuerst Regionen mit wenigen Tieren auffüllen (z. B. `madagaskar` hat erst 10), danach neue Regionen beginnen.
+- Zuerst Regionen mit wenigen Tieren auffüllen (z. B. `arktis`, Skandinavien & Arktis, hat erst 10; `madagaskar` ist seit 29.12.2026 mit 20 aufgefüllt), danach neue Regionen beginnen.
 - Keine Doppelten: vor der Auswahl `data.js` nach wissenschaftlichem Namen prüfen, über alle Regionen.
 
 ## Mein Wolpertinger (Profil mit eigenem Namen und Profilbild)
@@ -26,3 +26,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] „Kurzliste“: schmale Zeilen mit Foto, Name und Häkchen zum schnellen Abhaken vieler Tiere, Antippen klappt die Karte auf (eigene Idee, 26.12.2026, PR #30)
 - [x] „Unterwegs“: aktuellen Ort einmal eintragen, danach bekommt ihn jedes neu abgehakte Tier automatisch (eigene Idee, 27.12.2026, PR #31)
 - [x] „Jahresrückblick“: das eigene Tierjahr in Zahlen als Bild zum Teilen, mit Jahresauswahl und Vergleich zum Vorjahr (eigene Idee, 28.12.2026, PR #32)
+- [x] „Reise-Bingo“: Karte mit 9 noch nicht gesehenen Tieren eines Reiseziels, drei in einer Reihe sind ein Bingo (eigene Idee, 29.12.2026, PR #34)

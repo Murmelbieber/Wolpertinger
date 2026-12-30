@@ -63,7 +63,7 @@ const cpOpen=new Set();
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️'};
+const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -500,19 +500,88 @@ setInfo();
 const jndlg=$('jndlg');
 const PN=(k,n)=>U(k+(n===1?'1':'n')).replace('{n}',n);
 const longDay=d=>{const [y,m,t]=d.split('-').map(Number);try{return new Date(y,m-1,t).toLocaleDateString(U('jn_loc'),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(_){return fmt(d)}};
+const jnRow=(f,sub)=>{const t=TR(f),p=f.pics[0];
+ return `<li><button data-id="${esc(f.id)}" aria-label="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" loading="lazy" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><b>${esc(t.n)}</b><small>${esc(sub)}</small></span></button></li>`};
+let jnView='day'; // day = nach Tagen, place = „Meine Orte“
 function drawJournal(){
+ document.querySelectorAll('#jnseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===jnView));
  const list=D.filter(f=>seen[f.id]),days={};
  for(const f of list)(days[seen[f.id]]=days[seen[f.id]]||[]).push(f);
  const keys=Object.keys(days).sort().reverse();
  const pl=new Set(list.map(f=>where[f.id]).filter(Boolean));
  $('jnsum').hidden=!list.length;$('jnnone').hidden=!!list.length;
  $('jnsum').textContent=PN('jn_a',list.length)+' '+PN('jn_d',keys.length)+(pl.size?' · 📍 '+PN('jn_o',pl.size):'');
+ $('jnptip').hidden=jnView!=='place'||!pl.size;
+ if(jnView==='place'){drawPlaces(list);return}
  $('jnlist').innerHTML=keys.map(d=>{
   const fs=days[d].sort((a,b)=>(where[a.id]||'').localeCompare(where[b.id]||'')||TR(a).n.localeCompare(TR(b).n));
   const dp=[...new Set(fs.map(f=>where[f.id]).filter(Boolean))];
-  return `<section><h3 class="jnday">${esc(longDay(d))}<small>${esc(PN('jn_a',fs.length))}${dp.length?' · 📍 '+esc(dp.join(', ')):''}</small></h3><ul>`+fs.map(f=>{const t=TR(f),p=f.pics[0];
-   return `<li><button data-id="${esc(f.id)}" aria-label="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" loading="lazy" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><b>${esc(t.n)}</b><small>${where[f.id]?'📍 '+esc(where[f.id])+' · ':''}${esc(RN(f.r))}</small></span></button></li>`}).join('')+'</ul></section>'}).join('');
+  return `<section><h3 class="jnday">${esc(longDay(d))}<small>${esc(PN('jn_a',fs.length))}${dp.length?' · 📍 '+esc(dp.join(', ')):''}</small></h3><ul>`+fs.map(f=>jnRow(f,(where[f.id]?'📍 '+where[f.id]+' · ':'')+RN(f.r))).join('')+'</ul></section>'}).join('');
 }
+// „Meine Orte“: dieselben Tiere nach Ort geordnet, zuletzt besuchte zuerst, Tiere ohne Ort am Ende.
+// Ein Ort lässt sich für alle seine Tiere auf einmal umbenennen; gibt es den neuen Namen schon, werden beide zusammengelegt.
+let jpEdit=null, jpUndo=null; // jpEdit = Ort, der gerade umbenannt wird; jpUndo = {old:{id: Ort}, trip} der letzten Änderung
+const spanDay=(a,b)=>a===b?fmt(a):fmt(a)+' – '+fmt(b);
+function drawPlaces(list){
+ const by=new Map();
+ for(const f of list){const p=where[f.id]||'';if(!by.has(p))by.set(p,[]);by.get(p).push(f)}
+ const pl=[...by].map(([p,fs])=>{fs.sort((a,b)=>seen[b.id].localeCompare(seen[a.id])||TR(a).n.localeCompare(TR(b).n));return {p,fs,to:seen[fs[0].id],from:seen[fs[fs.length-1].id]}})
+  .sort((a,b)=>!a.p-!b.p||b.to.localeCompare(a.to)||a.p.localeCompare(b.p));
+ if(jpEdit!==null&&!by.has(jpEdit))jpEdit=null;
+ $('jnlist').innerHTML=pl.map(({p,fs,from,to})=>{
+  const sm=`<small>${esc(PN('jn_a',fs.length))} · 📅 ${esc(spanDay(from,to))}</small>`;
+  const head=!p?`<h3 class="jnday">${esc(U('jp_none'))}${sm}</h3>`
+   :p===jpEdit?`<form class="jpform"><label class="frname"><span>${esc(U('jp_name'))}</span><input type="text" maxlength="60" list="wherelist" autocomplete="off" enterkeyhint="done" value="${esc(p)}"></label><p class="jphint" role="status" hidden></p><div class="qrbtns"><button class="pill">${esc(U('jp_save'))}</button><button type="button" class="pill ghost" data-jpx>${esc(U('jp_cancel'))}</button></div></form>`
+   :`<div class="jphead"><h3 class="jnday"><span>📍 ${esc(p)}</span>${sm}</h3><button class="jpen" data-p="${esc(p)}" title="${esc(U('jp_edit').replace('{p}',p))}" aria-label="${esc(U('jp_edit').replace('{p}',p))}">✏️</button></div>`;
+  return `<section>${head}<ul>`+fs.map(f=>jnRow(f,fmt(seen[f.id])+' · '+RN(f.r))).join('')+'</ul></section>'}).join('');
+}
+const cleanPlace=v=>String(v).replace(/\s+/g,' ').trim().slice(0,60);
+function jpInfo(txt){$('jpmsgt').textContent=txt||'';$('jpmsg').hidden=!txt;$('jpundo').hidden=!jpUndo}
+function jpApply(){
+ saveWhere();saveTrip();drawTrip();
+ bdToast=true;paint();bdToast=false;drawJournal();
+}
+function jpRename(p,v){
+ const old={};
+ // Auch ausgeblendete Spinnen und automatisch eingetragene Orte mitnehmen, damit der alte Name nirgends übrig bleibt
+ for(const id of Object.keys(where))if(where[id]===p){old[id]=p;where[id]=v;if(autoWhere.get(id)===p)autoWhere.set(id,v)}
+ const tr=!!trip&&trip.p===p;if(tr)trip.p=v;
+ jpUndo={old,to:v,trip:tr?p:''};jpEdit=null;jpApply();
+ jpInfo(U('jp_done').replace('{p}',()=>v));
+}
+function jpClose(p){
+ jpEdit=null;drawJournal();
+ const b=[...$('jnlist').querySelectorAll('.jpen')].find(x=>x.dataset.p===p);if(b)b.focus();
+}
+$('jnseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnView=b.dataset.v;jpEdit=null;jpUndo=null;jpInfo('');drawJournal();jndlg.scrollTop=0});
+$('jnlist').addEventListener('click',e=>{
+ if(e.target.closest('[data-jpx]')){jpClose(jpEdit);return}
+ const b=e.target.closest('.jpen');if(!b)return;
+ jpEdit=b.dataset.p;jpUndo=null;jpInfo('');drawJournal();
+ const i=$('jnlist').querySelector('.jpform input');i.focus();i.setSelectionRange(i.value.length,i.value.length);
+});
+// Schon beim Tippen sagen, wenn der neue Name zu einem vorhandenen Ort gehört
+$('jnlist').addEventListener('input',e=>{
+ const h=e.target.closest('.jpform')?.querySelector('.jphint');if(!h)return;
+ const v=cleanPlace(e.target.value),hit=v!==jpEdit&&D.some(f=>seen[f.id]&&where[f.id]===v);
+ h.hidden=!hit;h.textContent=hit?U('jp_merge').replace('{p}',()=>v):'';
+});
+$('jnlist').addEventListener('submit',e=>{
+ e.preventDefault();
+ const i=e.target.querySelector('input'),v=cleanPlace(i.value),p=jpEdit;
+ if(!v){i.focus();return}
+ if(v===p){jpClose(p);return}
+ jpRename(p,v);jpClose(v);
+});
+$('jnlist').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.jpform')){e.preventDefault();e.stopPropagation();jpClose(jpEdit)}});
+$('jpundo').addEventListener('click',()=>{
+ const u=jpUndo;if(!u)return;
+ // Nur zurücksetzen, was seitdem nicht von Hand geändert wurde
+ for(const [id,p] of Object.entries(u.old))if(where[id]===u.to){where[id]=p;if(autoWhere.get(id)===u.to)autoWhere.set(id,p)}
+ if(u.trip&&trip&&trip.p===u.to)trip.p=u.trip;
+ jpUndo=null;jpApply();jpInfo(U('jp_undone'));
+ $('jnseg').querySelector('[data-v=place]').focus();
+});
 function jump(id){
  const el=$('fish-'+id);if(!el)return;
  // Ist das Tier gerade ausgefiltert, alle Filter zurücksetzen, damit es sichtbar wird
@@ -523,11 +592,11 @@ function jump(id){
  scrollTo({top,behavior:'smooth'});
  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
 }
-$('journal').addEventListener('click',()=>{drawJournal();jndlg.showModal?jndlg.showModal():jndlg.setAttribute('open','');$('jnlist').scrollTop=0});
+$('journal').addEventListener('click',()=>{jpEdit=null;jpUndo=null;jpInfo('');drawJournal();jndlg.showModal?jndlg.showModal():jndlg.setAttribute('open','');$('jnlist').scrollTop=0});
 $('jnclose').addEventListener('click',()=>jndlg.close?jndlg.close():jndlg.removeAttribute('open'));
 jndlg.addEventListener('click',e=>{if(e.target===jndlg){jndlg.close();return}const b=e.target.closest('[data-id]');if(b)jump(b.dataset.id)});
-$('langbar').addEventListener('click',()=>setTimeout(()=>{if(jndlg.open)drawJournal()},0));
-addEventListener('storage',()=>{if(jndlg.open)drawJournal()});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{if(jndlg.open){jpUndo=null;jpInfo('');drawJournal()}},0));
+addEventListener('storage',()=>{if(jndlg.open&&jpEdit===null)drawJournal()});
 // --- Abzeichen: werden nur aus den vorhandenen Daten berechnet (gesehen + Datum, Ort), es wird nichts Neues gespeichert ---
 // Ausgeblendete Spinnen zählen nicht mit (D statt ALL). Neue Abzeichen hier einfach in badges() ergänzen.
 const bddlg=$('bddlg'), BIG5=['loewe','leopard','afrikanischerelefant','breitmaulnashorn','kaffernbueffel'];

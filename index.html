@@ -136,6 +136,20 @@
  <p class="frtxt small" id="rvnone" data-t="rv_none" hidden></p>
  <div class="qrbtns"><button id="rvclose" class="pill ghost" data-t="close"></button></div>
 </dialog>
+<dialog id="gldlg" class="qrdlg frdlg gldlg" aria-labelledby="glh">
+ <h2 id="glh" tabindex="-1" autofocus data-t="gl_title"></h2>
+ <p class="frtxt" data-t="gl_intro"></p>
+ <div class="seg jnseg" id="glseg" role="group" data-ta="rv_scope"></div>
+ <div id="glstat" class="bkinfo glstat" role="status"><b id="glk"></b><i class="bdbar" id="glbar" aria-hidden="true"><i></i></i><span id="glr"></span></div>
+ <form id="glform" novalidate>
+  <div class="glopts" id="glopts" role="group" aria-labelledby="gll"></div>
+  <label class="frname"><span id="gll"></span><input id="glin" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" enterkeyhint="done"></label>
+  <p class="bkmsg err" id="glerr" role="alert" hidden></p>
+  <div class="bkacts"><button class="pill" data-t="gl_save"></button><button id="gldel" type="button" class="pill ghost" data-t="gl_del"></button></div>
+ </form>
+ <p class="frtxt small" data-t="gl_hint"></p>
+ <div class="qrbtns"><button id="glclose" class="pill ghost" data-t="close"></button></div>
+</dialog>
 <dialog id="bgdlg" class="qrdlg frdlg bgdlg" aria-labelledby="bgh">
  <h2 id="bgh" tabindex="-1" autofocus data-t="bg_title"></h2>
  <p class="frtxt small" data-t="bg_intro"></p>
@@ -165,6 +179,7 @@
   </div>
   <p id="intro"></p>
   <div class="prog"><b id="cnt">0</b><span id="of"></span><div class="bar"><i id="barfill"></i></div></div>
+  <button id="goalbar" class="goalbar" hidden><span id="goalt"></span><span class="bar" aria-hidden="true"><i id="goalfill"></i></span></button>
   <div class="save" id="save" data-t="save"></div>
   <section id="news" class="news" aria-labelledby="newst" hidden>
    <span id="newsp" class="newsp" aria-hidden="true"></span>
@@ -177,6 +192,7 @@
    <button id="trip" class="pill trbtn"></button>
    <button id="journal" class="pill" data-t="jn_btn"></button>
    <button id="review" class="pill" data-t="rv_btn"></button>
+   <button id="goal" class="pill" data-t="gl_btn"></button>
    <button id="quiz" class="pill" data-t="qz_btn"></button>
    <button id="bingo" class="pill" data-t="bg_btn"></button>
    <button id="badges" class="pill"><span data-t="bd_btn"></span><b id="bdn" class="bdn"></b></button>

@@ -42,6 +42,15 @@ const MKEY='wolpertinger-wish';
 let wish={};
 try{wish=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){}
 const saveWish=()=>{try{localStorage.setItem(MKEY,JSON.stringify(wish))}catch(e){}};
+// „Jahresziel“: wie viele Tiere ich in einem Jahr sehen will ({Jahr: Zahl}), eigener Schlüssel; Dialog und Anzeige weiter unten
+const GLKEY='wolpertinger-goal';
+let goals={};
+function readGoals(s){
+ goals={};
+ try{for(const [y,n] of Object.entries(JSON.parse(s)||{}))if(/^\d{4}$/.test(y)&&Number.isInteger(n)&&n>0&&n<1e5)goals[y]=n}catch(e){}
+}
+const saveGoals=()=>{try{localStorage.setItem(GLKEY,JSON.stringify(goals))}catch(e){}};
+try{readGoals(localStorage.getItem(GLKEY))}catch(e){}
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
 // „Neu dabei“: Tiere, die seit dem letzten Besuch dazugekommen sind. Neue Tiere werden in data.js immer hinten angehängt,
 // deshalb genügt es, sich die Zahl der schon bekannten Tiere zu merken. Wer die App schon vor dieser Funktion hatte
@@ -63,7 +72,7 @@ const cpOpen=new Set();
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
+const REMO={ostasien:'🐼',de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -187,7 +196,7 @@ function paint(){
   document.querySelectorAll('#cmpseg button').forEach(b=>{b.textContent=U('cmp_'+b.dataset.c).replace('{f}',cmp.name).replace('{n}',c[b.dataset.c]);b.setAttribute('aria-pressed',b.dataset.c===cview)});
  }
  filter();
- if(bdOn)bdUpdate();
+ if(bdOn){bdUpdate();drawGoal()}
 }
 function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
@@ -238,7 +247,7 @@ function toggleWish(id){
  saveWish();paint();
 }
 function toggle(id){
- let auto='';const bg0=bgScore(id);
+ let auto='';const bg0=bgScore(id),gl0=glCount(glNow());
  if(seen[id]){
   delete seen[id];
   if(autoWhere.has(id)&&where[id]===autoWhere.get(id)){delete where[id];saveWhere()}
@@ -249,7 +258,7 @@ function toggle(id){
   if(p){trip.d=today();saveTrip();if(!where[id]){where[id]=auto=p;autoWhere.set(id,p);saveWhere()}}
  }
  save();bdToast=true;paint();bdToast=false;
- trShow(auto,bgWon(id,bg0));
+ trShow(auto,glWon(gl0)||bgWon(id,bg0));
 }
 $('grid').addEventListener('click',e=>{
  const t=e.target.closest('.tick');
@@ -434,7 +443,7 @@ $('backup').addEventListener('click',()=>{$('bkmsg').hidden=true;bkInfo();bkdlg.
 $('bkclose').addEventListener('click',()=>bkdlg.close?bkdlg.close():bkdlg.removeAttribute('open'));
 bkdlg.addEventListener('click',e=>{if(e.target===bkdlg)bkdlg.close()});
 $('bkexp').addEventListener('click',async()=>{
- const data={app:'wolpertinger',v:1,date:today(),seen,where,wish,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
+ const data={app:'wolpertinger',v:1,date:today(),seen,where,wish,goals,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
  const name=U('bk_file')+'-'+today()+'.json';
  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BKEY,today())}catch(_){}bkInfo();bkMsg(U('bk_done'))};
@@ -460,6 +469,8 @@ function bkImport(b){
  if(b.where&&typeof b.where==='object'){for(const [id,v] of Object.entries(b.where))if(!where[id]&&typeof v==='string'&&v.trim()&&/^[a-z0-9-]{1,60}$/.test(id))where[id]=v.replace(/\s+/g,' ').trim().slice(0,60);saveWhere()}
  // Merkliste: Einträge aus der Sicherung kommen dazu, nichts wird entfernt
  if(b.wish&&typeof b.wish==='object'){for(const [id,d] of Object.entries(b.wish))if(!wish[id]&&isDay(d)&&/^[a-z0-9-]{1,60}$/.test(id))wish[id]=d;saveWish()}
+ // Jahresziele: das eigene Ziel bleibt, nur fehlende Jahre kommen dazu
+ if(b.goals&&typeof b.goals==='object'){const own=goals;readGoals(JSON.stringify(b.goals));goals={...goals,...own};saveGoals()}
  if(b.friends&&typeof b.friends==='object')for(const [nm,fr] of Object.entries(b.friends)){
   if(!fr||typeof fr.s!=='string')continue;const k=String(nm).slice(0,24);
   const ok={s:fr.s.slice(0,400),t:isDay(fr.t)?fr.t:today(),a:String(fr.a||'').slice(0,8)};
@@ -831,7 +842,7 @@ function drawTrip(){
  $('trgo').textContent=U(p?'tr_save':'tr_go');$('trend').hidden=!p;
  $('trin').placeholder=U('tr_ph');
 }
-// Kurz unten zeigen, dass es ein Bingo gab (won) oder welcher Ort eingetragen wurde.
+// Kurz unten zeigen, dass es ein Bingo gab oder das Jahresziel erreicht ist (won) oder welcher Ort eingetragen wurde.
 // Eine Meldung über ein neues Abzeichen hat Vorrang; ein Bingo kommt dann direkt danach.
 function trShow(p,won){
  const t=$('trtoast'),show=()=>{t.hidden=false;t.textContent=won||U('tr_done').replace('{p}',p);trT=setTimeout(()=>{t.hidden=true},won?4000:2500)};
@@ -929,6 +940,68 @@ rvdlg.addEventListener('click',e=>{if(e.target===rvdlg){rvClose();return}const b
 rvdlg.addEventListener('close',()=>{rvRun++;rvBlob=null});
 $('langbar').addEventListener('click',()=>setTimeout(()=>{if(rvdlg.open)rvDraw()},0));
 addEventListener('storage',()=>{if(rvdlg.open)rvDraw()});
+// --- Jahresziel: eine selbst gewählte Zahl von Tieren pro Jahr, mit Balken im Kopf ---
+// Gezählt wird wie im Jahresrückblick nach dem Datum der gesehenen Tiere; gespeichert wird nur die Zahl je Jahr (goals).
+const gldlg=$('gldlg');
+let glY='';
+function glNow(){return today().slice(0,4)}
+const glMonth=()=>+today().slice(5,7);
+function glCount(y){return D.filter(f=>isDay(seen[f.id])&&seen[f.id].startsWith(y+'-')).length}
+// Dieses Jahr, ab Oktober (oder wenn schon ein Ziel gesetzt ist) auch das nächste
+const glYears=()=>{const y=glNow(),nx=String(+y+1);return glMonth()>=10||goals[nx]?[y,nx]:[y]};
+const glTxt=y=>U('gl_bar').replace('{y}',y).replace('{k}',glCount(y)).replace('{n}',goals[y]);
+// Text, wenn das Ziel mit diesem Häkchen gerade erreicht wurde
+function glWon(was){const y=glNow(),g=goals[y];return g&&was<g&&glCount(y)>=g?U('gl_toast').replace('{a}',PN('jn_a',g)).replace('{y}',y):''}
+function glRest(y){
+ const k=glCount(y),g=goals[y],left=g-k,mon=y>glNow()?12:13-glMonth();
+ if(left<=0)return U(k>g?'gl_over':'gl_done').replace('{a}',PN('jn_a',k-g));
+ return U(y>glNow()?'gl_next':mon>1&&left>mon?'gl_rest':'gl_last').replace('{a}',PN('jn_a',left)).replace('{m}',Math.ceil(left/mon)).replace('{y}',y);
+}
+function drawGoal(){
+ const y=glYears().find(x=>goals[x]);
+ $('goalbar').hidden=!y;
+ if(y){
+  const ok=glCount(y)>=goals[y];
+  $('goalt').textContent=(ok?'🏆 ':'🏁 ')+glTxt(y);$('goalbar').title=U('gl_edit');
+  $('goalbar').classList.toggle('done',ok);$('goalfill').style.width=Math.min(100,glCount(y)/goals[y]*100)+'%';
+ }
+ if(gldlg.open)glDraw();
+}
+function glDraw(){
+ const ys=glYears(),y=ys.includes(glY)?glY:(glY=ys[0]),g=goals[y],v=$('glin').value;
+ $('glseg').innerHTML=ys.map(x=>`<button type="button" data-y="${x}" aria-pressed="${x===y}">${x}</button>`).join('');
+ $('glk').textContent=g?(glCount(y)>=g?'🏆 ':'')+glTxt(y):U('gl_none').replace('{y}',y);
+ $('glbar').hidden=!g;if(g)$('glbar').firstElementChild.style.width=Math.min(100,glCount(y)/g*100)+'%';
+ const prev=glCount(+y-1);
+ $('glr').textContent=[g?glRest(y):y===glNow()?U('gl_sofar').replace('{a}',PN('jn_a',glCount(y))):'',prev?U('gl_prev').replace('{y}',y-1).replace('{a}',PN('jn_a',prev)):''].filter(Boolean).join(' ');
+ $('gll').textContent=U('gl_l').replace('{y}',y);
+ $('glopts').innerHTML=[10,25,50,100].map(n=>`<button type="button" data-n="${n}" aria-pressed="${+v===n}">${n}</button>`).join('');
+ $('gldel').hidden=!g;
+}
+function glPick(y){glY=y;$('glin').value=goals[y]||'';$('glerr').hidden=true;glDraw()}
+const glClose=()=>gldlg.close?gldlg.close():gldlg.removeAttribute('open');
+function glOpen(){
+ // Steht ein Ziel im Kopf, dieses zeigen; im Dezember sonst gleich das nächste Jahr vorschlagen
+ const ys=glYears();glPick(ys.find(x=>goals[x])||(glMonth()===12?ys[1]:ys[0]));
+ gldlg.showModal?gldlg.showModal():gldlg.setAttribute('open','');gldlg.scrollTop=0;
+}
+$('goal').addEventListener('click',glOpen);
+$('goalbar').addEventListener('click',glOpen);
+$('glseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){glPick(b.dataset.y);$('glseg').querySelector(`[data-y="${glY}"]`).focus()}});
+$('glopts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('glin').value=b.dataset.n;$('glerr').hidden=true;glDraw();$('glopts').querySelector(`[data-n="${b.dataset.n}"]`).focus()});
+$('glin').addEventListener('input',()=>{$('glerr').hidden=true;glDraw()});
+$('glform').addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=Number($('glin').value);
+ if(!Number.isInteger(n)||n<1||n>D.length){$('glerr').textContent=U('gl_err').replace('{n}',D.length);$('glerr').hidden=false;$('glin').focus();return}
+ goals[glY]=n;saveGoals();$('glin').blur();drawGoal();gldlg.scrollTop=0;
+});
+$('gldel').addEventListener('click',()=>{delete goals[glY];saveGoals();drawGoal();glPick(glY);$('glh').focus()});
+$('glclose').addEventListener('click',glClose);
+gldlg.addEventListener('click',e=>{if(e.target===gldlg)glClose()});
+$('langbar').addEventListener('click',()=>setTimeout(()=>{$('glerr').hidden=true;drawGoal()},0));
+addEventListener('storage',e=>{if(e.key===GLKEY){readGoals(e.newValue);drawGoal()}});
+drawGoal();
 // --- Reise-Bingo: 9 noch nicht gesehene Tiere eines Reiseziels als 3×3-Karte; drei in einer Reihe sind ein Bingo ---
 // Gespeichert werden nur die Karten je Region ({cur: Region, cards: {Region: [9 ids]}}). Ob ein Feld gefunden ist, steht
 // in den normalen Häkchen (seen): Antippen hakt das Tier ab, ein Häkchen in der Liste füllt das Feld.

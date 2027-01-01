@@ -3,9 +3,9 @@
 Der tägliche Lauf baut pro Tag **eine** Funktion. Er nimmt dabei immer den **obersten offenen Punkt** (`- [ ]`) aus dieser Liste, hakt ihn danach ab (`- [x]`, mit Datum und PR-Nummer) und baut erst dann eigene Ideen, wenn hier nichts mehr offen ist. Neue Wünsche einfach hier eintragen.
 
 ## 🐾 Tierauswahl (gilt für die täglichen 20 Tiere, geht vor der normalen Regionen-Reihenfolge)
-**Zurzeit kein Schwerpunkt** (Stand 28.12.2026): wieder die normale Reihenfolge Region für Region.
+**Zurzeit kein Schwerpunkt** (Stand 01.01.2027): wieder die normale Reihenfolge Region für Region.
 - **Keine weiteren Tiere für `indonesien`** – der Indonesien-Schwerpunkt (23.–28.12.2026, 120 Tiere) ist beendet, Sven: „Indonesien reicht“. Die vorhandenen Tiere bleiben.
-- Zuerst Regionen mit wenigen Tieren auffüllen (z. B. `ostasien`, Ostasien mit China und Japan, hat erst 10; `madagaskar` ist seit 29.12.2026, `arktis` seit 30.12.2026, `suedafrika` seit 31.12.2026 mit 20 aufgefüllt), danach neue Regionen beginnen.
+- Zuerst Regionen mit wenigen Tieren auffüllen (z. B. `mittelamerika`, Costa Rica und Mittelamerika, hat erst 10; `madagaskar` ist seit 29.12.2026, `arktis` seit 30.12.2026, `suedafrika` seit 31.12.2026, `ostasien` seit 01.01.2027 mit 20 aufgefüllt), danach neue Regionen beginnen.
 - Keine Doppelten: vor der Auswahl `data.js` nach wissenschaftlichem Namen prüfen, über alle Regionen.
 
 ## Mein Wolpertinger (Profil mit eigenem Namen und Profilbild)
@@ -29,3 +29,4 @@ Grundfunktion separat gebaut (eigener Auftrag vom 14.12.2026, Branch `claude/pro
 - [x] „Reise-Bingo“: Karte mit 9 noch nicht gesehenen Tieren eines Reiseziels, drei in einer Reihe sind ein Bingo (eigene Idee, 29.12.2026, PR #34)
 - [x] „Meine Orte“: Reisetagebuch nach Orten geordnet, Orte für alle Tiere auf einmal umbenennen oder zusammenlegen (eigene Idee, 30.12.2026, PR #35)
 - [x] „Jahresziel“: eigene Zahl von Tieren für ein Jahr vornehmen, mit Balken im Kopf und Meldung beim Erreichen (eigene Idee, 31.12.2026, PR #36)
+- [x] „Mein Erlebnis“: kurze eigene Notiz zu jedem gesehenen Tier, auch im Reisetagebuch, in der Suche und in der Sicherung (eigene Idee, 01.01.2027, PR #37)

@@ -341,7 +341,7 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .compact .card:not(.open) .gal{flex:none;width:72px;align-self:stretch;aspect-ratio:auto;overflow:hidden}
 .compact .card:not(.open) .gal img{position:absolute;inset:0}
 .compact .card:not(.open) .nopic{font-size:34px}
-.compact .card:not(.open) :is(.wish,.vars,.cred,.gal figcaption,.note,.sci,details,.where,.pcbtn,.region){display:none}
+.compact .card:not(.open) :is(.wish,.vars,.cred,.gal figcaption,.note,.sci,details,.where,.memo,.pcbtn,.region){display:none}
 .compact .card:not(.open) .body{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:8px 64px 8px 12px}
 .compact .card:not(.open) h3{order:-1;flex:1 1 100%;font-size:17px;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .compact .card:not(.open) .fam{gap:3px 6px;line-height:1.3}
@@ -401,3 +401,10 @@ header p.sub{margin:4px 0 0;font:600 clamp(18px,3vw,22px)/1.2 Outfit,Inter,sans-
 .glopts button[aria-pressed=true]{border-color:#0b86b0;background:#e0f2f8}
 .glopts button:focus-visible{outline:3px solid #0b86b0;outline-offset:1px}
 .gldlg .bkacts{margin:12px 0}
+/* „Mein Erlebnis“: eigene Notiz zur Sichtung, wächst mit dem Text; steht auch im Reisetagebuch */
+.memo{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;background:var(--card);cursor:text}
+.memo:focus-within{border-color:var(--ok)}
+.memo>span{line-height:42px}
+.memo textarea{flex:1;min-width:0;display:block;border:0;background:none;color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;padding:10px 0;margin:0;outline:none;resize:none;overflow:hidden;overflow-wrap:anywhere;field-sizing:content}
+.memo textarea::placeholder{color:var(--mute);opacity:1}
+.jnmemo{font-style:normal;font-size:14px;line-height:1.4;margin-top:3px;color:#063a52}

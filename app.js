@@ -22,6 +22,20 @@ const WKEY='wolpertinger-where';
 let where={};
 try{where=JSON.parse(localStorage.getItem(WKEY))||{}}catch(e){}
 const saveWhere=()=>{try{localStorage.setItem(WKEY,JSON.stringify(where))}catch(e){}};
+// „Mein Erlebnis“: eigene Notiz je Tier, was bei der Sichtung besonders war ({id: Text}), eigener Schlüssel.
+// Bleibt wie der Ort gespeichert, wenn ein Häkchen entfernt wird, und ist wieder da, sobald es neu gesetzt ist.
+const MMKEY='wolpertinger-memo', MMAX=200;
+let memo={};
+const memoTxt=v=>String(v).replace(/\s+/g,' ').trim().slice(0,MMAX);
+function readMemo(s){
+ memo={};
+ try{for(const [id,v] of Object.entries(JSON.parse(s)||{}))if(typeof v==='string'&&memoTxt(v))memo[id]=memoTxt(v)}catch(e){}
+}
+const saveMemo=()=>{try{localStorage.setItem(MMKEY,JSON.stringify(memo))}catch(e){}};
+try{readMemo(localStorage.getItem(MMKEY))}catch(e){}
+// Notizfeld wächst mit dem Text: neue Browser können das selbst, sonst die Höhe hier setzen
+const memoCss=!!(self.CSS&&CSS.supports&&CSS.supports('field-sizing','content'));
+function memoFit(t){if(!memoCss){t.style.height='auto';if(t.value&&t.scrollHeight)t.style.height=t.scrollHeight+'px'}}
 // „Unterwegs“: aktueller Ort {p: Ort, d: letzter Tag mit Häkchen}; wird beim Abhaken als Ort eingetragen.
 // Nach 14 Tagen ohne Häkchen endet er von selbst, damit später kein alter Ort bei neuen Tieren landet.
 const TKEY='wolpertinger-trip', TDAYS=14;
@@ -72,7 +86,7 @@ const cpOpen=new Set();
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={ostasien:'🐼',de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
+const REMO={ostasien:'🐼',mittelamerika:'🦜',de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -128,6 +142,7 @@ function render(){
   <button class="tick" id="tick-${esc(f.id)}" aria-pressed="false"><span>${esc(U('seen'))}<br><small></small></span><span class="box">${check}</span></button>
   <label class="where" hidden><span aria-hidden="true">📍</span><input type="text" class="wherein" maxlength="60" list="wherelist" autocomplete="off" enterkeyhint="done" placeholder="${esc(U('where_ph'))}" aria-label="${esc(U('where_l').replace('{t}',t.n))}"></label>
   <label class="where when" hidden><span aria-hidden="true">📅</span><span class="whentxt">${esc(U('when'))}</span><input type="date" class="whenin" min="1900-01-01" max="${today()}" required aria-label="${esc(U('when_l').replace('{t}',t.n))}"></label>
+  <label class="memo" hidden><span aria-hidden="true">✏️</span><textarea class="memoin" rows="1" maxlength="${MMAX}" autocomplete="off" enterkeyhint="done" placeholder="${esc(U('memo_ph'))}" aria-label="${esc(U('memo_l').replace('{t}',t.n))}"></textarea></label>
   <button class="pcbtn" hidden aria-label="${esc(U('pc_btn_l').replace('{t}',t.n))}">${esc(U('pc_btn'))}</button>
  </div></article>`}).join('')+'<datalist id="wherelist"></datalist>';
  bindGal();paint();
@@ -177,6 +192,9 @@ function paint(){
   if(document.activeElement!==di)di.value=on?seen[f.id]:'';
   const w=el.querySelector('.where:not(.when)');w.hidden=!on;el.querySelector('.pcbtn').hidden=!on;
   const wi=w.querySelector('input');if(document.activeElement!==wi)wi.value=where[f.id]||'';
+  const ml=el.querySelector('.memo'),mi=ml.querySelector('textarea'),mv=memo[f.id]||'';ml.hidden=!on;
+  if(document.activeElement!==mi&&mi.value!==mv)mi.value=mv;
+  if(on&&mv)memoFit(mi);
  }
  places();
  drawNew();
@@ -202,7 +220,7 @@ function filter(){
  const q=$('q').value.trim().toLowerCase();let vis=0;
  for(const f of D){
   const on=!!seen[f.id], fr=!!(cmp&&cmp.set.has(f.id));
-  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='wish'?!!wish[f.id]:view==='new'?NEW.has(f.id):(view==='seen')===on))&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note+' '+(on&&where[f.id]||'')).toLowerCase().includes(q));
+  const ok=(grp==='Alle'||f.k===grp)&&(reg==='Alle'||f.r===reg)&&(!cmp||!cview||(cview==='both'?on&&fr:cview==='me'?on&&!fr:!on&&fr))&&(view==='all'||(view==='wish'?!!wish[f.id]:view==='new'?NEW.has(f.id):(view==='seen')===on))&&(!q||(f.de+' '+TR(f).n+' '+f.sci+' '+f.g+' '+GN(f.g)+' '+KN(f.k)+' '+RN(f.r)+' '+TR(f).note+' '+(on&&where[f.id]||'')+' '+(on&&memo[f.id]||'')).toLowerCase().includes(q));
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
@@ -235,6 +253,11 @@ function setWhere(id,v){
  v=String(v).replace(/\s+/g,' ').trim().slice(0,60);
  if(v)where[id]=v;else delete where[id];
  saveWhere();
+}
+function setMemo(id,v){
+ v=memoTxt(v);
+ if(v)memo[id]=v;else delete memo[id];
+ saveMemo();
 }
 // „Wann gesehen?“: Datum eines Häkchens nachträglich ändern. Nur echte Tage bis heute, sonst bleibt das alte Datum stehen.
 function setWhen(id,d){
@@ -273,6 +296,10 @@ $('grid').addEventListener('click',e=>{
 $('grid').addEventListener('input',e=>{if(e.target.classList.contains('wherein'))setWhere(e.target.closest('.card').dataset.id,e.target.value)});
 $('grid').addEventListener('change',e=>{if(e.target.classList.contains('wherein')){e.target.value=where[e.target.closest('.card').dataset.id]||'';places();if($('q').value.trim())filter();if(bdOn){bdToast=true;bdUpdate();bdToast=false}}});
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&/\b(wherein|whenin)\b/.test(e.target.className))e.target.blur()});
+// „Mein Erlebnis“: bei jedem Zeichen speichern; Enter beendet die Eingabe, eingefügte Zeilenumbrüche werden zu Leerzeichen
+$('grid').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('memoin')){setMemo(t.closest('.card').dataset.id,t.value);memoFit(t)}});
+$('grid').addEventListener('change',e=>{const t=e.target;if(t.classList.contains('memoin')){t.value=memo[t.closest('.card').dataset.id]||'';memoFit(t);if($('q').value.trim())filter()}});
+$('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.classList.contains('memoin')){e.preventDefault();e.target.blur()}});
 // Datum erst beim Verlassen des Felds endgültig prüfen: Beim Tippen am PC sind Zwischenstände wie „0002“ normal
 $('grid').addEventListener('focusin',e=>{if(e.target.classList.contains('whenin'))e.target.max=today()});
 $('grid').addEventListener('change',e=>{if(e.target.classList.contains('whenin'))setWhen(e.target.closest('.card').dataset.id,e.target.value)});
@@ -299,6 +326,7 @@ $('r-all').addEventListener('click',()=>{setRegion('Alle');$('regions').scrollTo
 addEventListener('storage',e=>{if(e.key===KEY){try{seen=JSON.parse(e.newValue)||{}}catch(_){seen={}}paint()}
  if(e.key===MKEY){try{wish=JSON.parse(e.newValue)||{}}catch(_){wish={}}paint()}
  if(e.key===WKEY){try{where=JSON.parse(e.newValue)||{}}catch(_){where={}}paint()}
+ if(e.key===MMKEY){readMemo(e.newValue);paint()}
  if(e.key===TKEY){readTrip(e.newValue);drawTrip()}
  if(e.key===SKEY){nosp=e.newValue==='1';setD();render();if(typeof setInfo==='function')setInfo()}});
 const lbh=()=>document.documentElement.style.setProperty('--lbh',$('langbar').offsetHeight+'px');
@@ -443,7 +471,7 @@ $('backup').addEventListener('click',()=>{$('bkmsg').hidden=true;bkInfo();bkdlg.
 $('bkclose').addEventListener('click',()=>bkdlg.close?bkdlg.close():bkdlg.removeAttribute('open'));
 bkdlg.addEventListener('click',e=>{if(e.target===bkdlg)bkdlg.close()});
 $('bkexp').addEventListener('click',async()=>{
- const data={app:'wolpertinger',v:1,date:today(),seen,where,wish,goals,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
+ const data={app:'wolpertinger',v:1,date:today(),seen,where,memo,wish,goals,name:myName(),avatar:localStorage.getItem(AKEY)||'',friends};
  const name=U('bk_file')+'-'+today()+'.json';
  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BKEY,today())}catch(_){}bkInfo();bkMsg(U('bk_done'))};
@@ -467,6 +495,8 @@ function bkImport(b){
  save();
  // Orte: vorhandene Notizen bleiben, fehlende kommen aus der Sicherung dazu
  if(b.where&&typeof b.where==='object'){for(const [id,v] of Object.entries(b.where))if(!where[id]&&typeof v==='string'&&v.trim()&&/^[a-z0-9-]{1,60}$/.test(id))where[id]=v.replace(/\s+/g,' ').trim().slice(0,60);saveWhere()}
+ // Erlebnisse: eigene Notizen bleiben, fehlende kommen aus der Sicherung dazu
+ if(b.memo&&typeof b.memo==='object'){for(const [id,v] of Object.entries(b.memo))if(!memo[id]&&typeof v==='string'&&memoTxt(v)&&/^[a-z0-9-]{1,60}$/.test(id))memo[id]=memoTxt(v);saveMemo()}
  // Merkliste: Einträge aus der Sicherung kommen dazu, nichts wird entfernt
  if(b.wish&&typeof b.wish==='object'){for(const [id,d] of Object.entries(b.wish))if(!wish[id]&&isDay(d)&&/^[a-z0-9-]{1,60}$/.test(id))wish[id]=d;saveWish()}
  // Jahresziele: das eigene Ziel bleibt, nur fehlende Jahre kommen dazu
@@ -512,7 +542,7 @@ const jndlg=$('jndlg');
 const PN=(k,n)=>U(k+(n===1?'1':'n')).replace('{n}',n);
 const longDay=d=>{const [y,m,t]=d.split('-').map(Number);try{return new Date(y,m-1,t).toLocaleDateString(U('jn_loc'),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(_){return fmt(d)}};
 const jnRow=(f,sub)=>{const t=TR(f),p=f.pics[0];
- return `<li><button data-id="${esc(f.id)}" aria-label="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" loading="lazy" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><b>${esc(t.n)}</b><small>${esc(sub)}</small></span></button></li>`};
+ return `<li><button data-id="${esc(f.id)}" aria-label="${esc(U('jn_go').replace('{t}',t.n))}">${p?`<img src="${esc(p.f)}" alt="" loading="lazy" decoding="async">`:`<span class="jnemo" aria-hidden="true">${EMO[f.k]}</span>`}<span><b>${esc(t.n)}</b><small>${esc(sub)}</small>${memo[f.id]?`<em class="jnmemo">✏️ ${esc(memo[f.id])}</em>`:''}</span></button></li>`};
 let jnView='day'; // day = nach Tagen, place = „Meine Orte“
 function drawJournal(){
  document.querySelectorAll('#jnseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===jnView));

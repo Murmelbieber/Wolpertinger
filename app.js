@@ -82,11 +82,23 @@ let view='all', grp='Alle';
 const CPKEY='wolpertinger-compact';
 let compact=localStorage.getItem(CPKEY)==='1';
 const cpOpen=new Set();
+// „Sortieren“: Reihenfolge der Liste. cls = nach Klasse und Familie (wie ALL), az = Name A–Z in der gewählten Sprache,
+// seen = zuletzt gesehene zuerst (danach die offenen), new = zuletzt in die App aufgenommene zuerst. Gemerkt wird nur die Wahl.
+const SOKEY='wolpertinger-sort', SORTS=['cls','az','seen','new'];
+let sort=localStorage.getItem(SOKEY);if(!SORTS.includes(sort))sort='cls';
+function sorted(){
+ if(sort==='cls')return D;
+ if(sort==='az'){const c=new Intl.Collator(lang),n=new Map(D.map(f=>[f,TR(f).n]));return [...D].sort((a,b)=>c.compare(n.get(a),n.get(b)))}
+ if(sort==='new'){const n=new Map(self.TIERE.map((f,i)=>[f,i]));return [...D].sort((a,b)=>n.get(b)-n.get(a))}
+ // Am selben Tag gesehene Tiere: das zuletzt abgehakte zuerst
+ const o=new Map(Object.keys(seen).map((id,i)=>[id,i])),on=D.filter(f=>seen[f.id]);
+ return [...on.sort((a,b)=>String(seen[b.id]).localeCompare(String(seen[a.id]))||o.get(b.id)-o.get(a.id)),...D.filter(f=>!seen[f.id])];
+}
 // Abzeichen: bdOn erst, wenn der Abzeichen-Teil unten geladen ist; bdToast = beim nächsten paint neue Abzeichen melden
 let bdOn=false, bdToast=false;
 // Regionen in der Reihenfolge, in der sie in data.js zuerst vorkommen; gewählte Region wird gemerkt
 const RO=[...new Set(self.TIERE.map(f=>f.r))];
-const REMO={ostasien:'🐼',mittelamerika:'🦜',de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
+const REMO={ostasien:'🐼',mittelamerika:'🦜',neuseeland:'🥝',de:'🌳',alpen:'🏔️',rm:'🐠',mm:'🌊',ostafrika:'🦁',australien:'🦘',suedamerika:'🦥',aegypten:'🐪',suedostasien:'🦧',nordamerika:'🦬',indien:'🐅',madagaskar:'🌴',indonesien:'🌋',arktis:'❄️',suedafrika:'🦓'};
 const RKEY='wolpertinger-region';
 let reg=localStorage.getItem(RKEY);if(!RO.includes(reg))reg='Alle';
 // Vergleich mit Freunden: cmp = {name, set} der gerade verglichenen Person, cview = both|me|them|'' (alle)
@@ -122,7 +134,8 @@ function render(){
  $('regions').innerHTML=RO.map(r=>`<button data-r="${esc(r)}" aria-pressed="${r===reg}"><span>${REMO[r]||'📍'} ${esc(RN(r))}</span><small class="rc"></small><i class="rbar" aria-hidden="true"><i></i></i></button>`).join('');
  $('r-all').setAttribute('aria-pressed',reg==='Alle');
  {const c=$('regions'),b=c.querySelector('[aria-pressed=true]');if(b)requestAnimationFrame(()=>c.scrollLeft+=b.getBoundingClientRect().left-c.getBoundingClientRect().left-8)}
- $('grid').innerHTML=D.map((f,fi)=>{
+ $('sortsel').innerHTML=SORTS.map(s=>`<option value="${s}"${s===sort?' selected':''}>${esc(U('so_'+s))}</option>`).join('');
+ $('grid').innerHTML=sorted().map((f,fi)=>{
  const t=TR(f);
  const pics=!f.pics.length?`<figure class="nopic"><span aria-hidden="true">${EMO[f.k]}</span><figcaption>${esc(U('nopic'))}</figcaption></figure>`:f.pics.map(p=>`<figure>${p.l?`<figcaption>${esc(LB(p.l))}</figcaption>`:''}<img src="${esc(p.f)}" alt="${esc(t.n)}" ${fi>3?'loading="lazy"':''} decoding="async"></figure>`).join('');
  const vars=f.pics.length>1?`<div class="vars">${f.pics.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(LB(p.l))}</button>`).join('')}</div>`:'';
@@ -147,6 +160,16 @@ function render(){
  </div></article>`}).join('')+'<datalist id="wherelist"></datalist>';
  bindGal();paint();
 }
+// Karten umsortieren, ohne sie neu aufzubauen. Passiert nur beim Wählen der Sortierung oder Ansicht, nicht beim Abhaken,
+// damit ein gerade angetipptes Tier nicht unter dem Finger wegspringt.
+function resort(){
+ const g=$('grid'),els=sorted().map(f=>$('fish-'+f.id));
+ if(els.every((el,i)=>g.children[i]===el))return;
+ g.prepend(...els);
+ // Beim Verschieben springen Fotos auf das erste Bild zurück: Knöpfe und Fotonachweis angleichen
+ els.forEach(el=>{if(el.querySelector('.vars')){const x=el.querySelector('.gal');x.scrollLeft=0;x.dispatchEvent(new Event('scroll'))}});
+}
+$('sortsel').addEventListener('change',e=>{sort=e.target.value;try{localStorage.setItem(SOKEY,sort)}catch(_){}resort()});
 function drawCompact(){
  $('grid').classList.toggle('compact',compact);
  const b=$('compact');b.setAttribute('aria-pressed',compact);b.title=U(compact?'cp_off':'cp_on');
@@ -224,6 +247,7 @@ function filter(){
   $('fish-'+f.id).hidden=!ok;if(ok)vis++;
  }
  $('empty').style.display=vis?'none':'block';
+ $('sortbar').hidden=!vis;$('sortn').textContent=U(vis===1?'jn_a1':'jn_an').replace('{n}',vis);
  const wv=view==='wish',none=wv&&!D.some(f=>wish[f.id]);
  $('empty').textContent=U(none?'wish_empty':'empty');
  $('wishinfo').hidden=!wv||none;
@@ -305,7 +329,7 @@ $('grid').addEventListener('focusin',e=>{if(e.target.classList.contains('whenin'
 $('grid').addEventListener('change',e=>{if(e.target.classList.contains('whenin'))setWhen(e.target.closest('.card').dataset.id,e.target.value)});
 $('grid').addEventListener('focusout',e=>{if(e.target.classList.contains('whenin'))e.target.value=seen[e.target.closest('.card').dataset.id]||''});
 $('q').addEventListener('input',filter);
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.f);filter()}));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.f);resort();filter()}));
 // „Neu dabei“: Ansehen zeigt nur die neuen Tiere (andere Filter zurückgesetzt), Fertig wieder alle
 $('newsgo').addEventListener('click',()=>{
  newKnown();$('q').value='';cview='';setView('new');setGroup('Alle');setRegion('Alle');paint();
